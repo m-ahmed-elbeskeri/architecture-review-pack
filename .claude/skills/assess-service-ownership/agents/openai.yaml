@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Service Ownership"
+  short_description: "Assess service ownership clarity"
+  default_prompt: "Use $assess-service-ownership to review whether service ownership is clear and whether this system follows STOSA principles."

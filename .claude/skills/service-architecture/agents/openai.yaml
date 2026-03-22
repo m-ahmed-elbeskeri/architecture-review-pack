@@ -1,0 +1,4 @@
+interface:
+  display_name: "Service Architecture"
+  short_description: "Assess service boundaries and data ownership"
+  default_prompt: "Use $service-architecture to review whether this app should split into services and how those boundaries should work."

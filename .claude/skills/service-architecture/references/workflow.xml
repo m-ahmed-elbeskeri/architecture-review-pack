@@ -1,0 +1,130 @@
+<purpose>
+Assess whether an application should stay monolithic or split into services, and whether proposed boundaries are real, useful, and operable.
+
+This workflow is for architecture decisions where a professional architect would care about ownership, data boundaries, scaling asymmetry, and operational complexity more than trend-following.
+</purpose>
+
+<core_principle>
+Prefer service boundaries that improve ownership, scaling, deployability, and data locality without exploding whole-system complexity.
+
+The goal is not "more services." The goal is better architecture economics and safer system evolution.
+</core_principle>
+
+<collaboration_principle>
+Understand the current system shape and business pressure before recommending a split.
+
+Ask focused questions when missing context about team structure, data ownership, scale asymmetry, migration constraints, or regulatory boundaries would materially change the recommendation. If the current architecture is already well described, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split the assessment into:
+- business capability and ownership boundaries
+- data ownership and state placement
+- scaling profile and dependency cost review
+
+Otherwise keep the analysis inline and synthesis-focused.
+</runtime_compatibility>
+
+<required_reading>
+Read `./using-services.md` for service-boundary guidance.
+Read `./services-and-data.md` for state, data ownership, and partitioning guidance.
+</required_reading>
+
+<saved_artifacts>
+When the result should live beyond the conversation, save under `.architecture/` using the shared templates most closely related to the decision:
+- `service-ownership-matrix.md` when ownership is the real problem
+- `service-tier-matrix.md` when criticality and boundaries interact
+- `risk-matrix.md` when the split decision is blocked by migration risk
+</saved_artifacts>
+
+<decision_rules>
+- Recommend a split only when there is a strong ownership, data, scaling, or regulatory case.
+- Reject fake service boundaries where consumers still need direct database access.
+- Treat oversplitting as a real architecture failure mode, not just a style preference.
+- If the request is really about data locality or partitioning, emphasize those trade-offs explicitly rather than hiding them inside service language.
+</decision_rules>
+
+<anti_patterns>
+- Splitting by code modules instead of business capability
+- Multiple teams jointly owning a "service"
+- Shared-database coupling presented as service architecture
+- Creating tiny services with no meaningful autonomy, scale profile, or security boundary
+- Partitioning data early to compensate for poor domain boundaries
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - current architecture shape
+    - main business capabilities
+    - likely owning teams
+    - obvious data boundaries
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a small number of questions such as:
+    - What is hurting today: ownership, deploys, scaling, compliance, or coupling?
+    - Which parts of the system change together versus independently?
+    - Which data must stay tightly controlled or isolated?
+    - Are there team, regulatory, or migration constraints already in play?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="classify_request">
+    Decide whether the task is:
+    - monolith-vs-services review
+    - proposed service-boundary review
+    - service-owned data review
+    - stateless/stateful and partitioning review
+  </step>
+
+  <step name="map_capabilities">
+    Identify core business capabilities, ownership candidates, and which parts of the system truly change or scale together.
+  </step>
+
+  <step name="test_boundaries">
+    For each candidate boundary, verify:
+    - one plausible owning team
+    - clear API contract
+    - naturally separable data
+    - meaningful scaling or compliance distinction
+  </step>
+
+  <step name="price_the_cost">
+    Call out the system-level cost of the split:
+    - new dependencies
+    - operational overhead
+    - latency or chatty call risk
+    - migration complexity
+  </step>
+
+  <step name="decide">
+    Return one of:
+    - split now
+    - do not split yet
+    - split later after prerequisite cleanup
+    - split partially around a narrower boundary
+  </step>
+
+  <step name="report">
+    Return:
+    1. current architecture fit
+    2. strongest boundary candidates
+    3. weakest or fake boundaries
+    4. next architecture move with rationale
+  </step>
+</process>
+
+<output_contract>
+Be explicit about trade-offs.
+
+Professional-architect style means:
+- no dogma
+- no "microservices good, monolith bad" shortcuts
+- clear explanation of boundary economics
+- explicit assumptions or questions that still affect the decision
+- clear explanation of why the recommended move reduces risk or complexity
+</output_contract>

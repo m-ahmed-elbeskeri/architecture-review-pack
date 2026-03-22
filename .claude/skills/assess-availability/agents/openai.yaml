@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Availability"
+  short_description: "Assess true service availability posture"
+  default_prompt: "Use $assess-availability to review this system's real availability posture and save a reusable report under .architecture/."

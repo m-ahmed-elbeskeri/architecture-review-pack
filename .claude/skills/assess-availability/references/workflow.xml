@@ -1,0 +1,183 @@
+<purpose>
+Assess real availability posture for a service or application and produce a reusable report under `.architecture/`.
+
+This workflow is for professional software-architecture review. It should not stop at uptime math. It should combine measurement, failure behavior, resilience, observability, service criticality, trust assumptions, and risk posture into one coherent availability assessment.
+</purpose>
+
+<core_principle>
+Availability is a system property, not a single metric.
+
+The orchestrator should stay lean: measure what can be measured directly, delegate deeper domain checks to specialist reviewers when useful, then synthesize the result into one architect-grade assessment.
+</core_principle>
+
+<collaboration_principle>
+Understand the system before judging it.
+
+Ask a small number of focused questions when missing context about customer paths, traffic, topology, ownership, incidents, or recovery posture would materially change the assessment. If the prompt and repository already provide enough evidence, proceed without forcing a discovery round.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel or broader review, delegate targeted checks to the specialist reviewers in `.claude/agents/`.
+
+Recommended specialist split:
+- `availability-observability-reviewer` for monitoring, SLIs, synthetics, and alert quality
+- `availability-resiliency-reviewer` for redundancy, failure domains, and recovery depth
+- `availability-service-failure-reviewer` for dependency DAGs, graceful degradation, and cascade control
+- `availability-service-tier-reviewer` for service criticality and dependency importance
+- `availability-sla-reviewer` for internal commitments and trust assumptions
+- `availability-risk-reviewer` for risk matrix and mitigation posture
+
+If subagent spawning is unavailable or unnecessary, perform the assessment inline using the same dimensions.
+</runtime_compatibility>
+
+<required_reading>
+Read these sources at the start of a substantial assessment:
+- `./metrics-and-targets.md`
+- `./failure-modes-and-focuses.md`
+- `./two-mistakes-high.md`
+
+Load these only when relevant to the scope:
+- `../../assess-services/references/dealing-with-service-failures.md`
+- `../../assess-service-tiers/references/service-tiers.md`
+- `../../sla/references/service-level-agreements.md`
+- `../../risk-management/references/using-risk-management.md`
+- `../../risk-management/references/game-days.md`
+- `../../risk-management/references/building-systems-with-reduced-risk.md`
+</required_reading>
+
+<saved_artifacts>
+Default reusable output:
+- `.architecture/availability-assessment.md`
+
+Use additional shared templates only when they materially improve reuse:
+- `service-dependency-dag.mmd` for complex dependency topology
+- `dependency-criticality-review.md` for tier-sensitive dependency handling
+- `internal-slas.md` for commitment review
+- `risk-matrix.md` for ongoing risk tracking
+- `game-day-plan.md` for recovery-plan validation work
+- `reduced-risk-review.md` for proactive design hardening
+</saved_artifacts>
+
+<available_agent_types>
+Preferred specialist reviewers already available in `.claude/agents/`:
+- availability-observability-reviewer
+- availability-resiliency-reviewer
+- availability-service-failure-reviewer
+- availability-service-tier-reviewer
+- availability-sla-reviewer
+- availability-risk-reviewer
+</available_agent_types>
+
+<decision_rules>
+- Use `../scripts/availability_math.py` whenever the question involves percentages, budgets, node counts, or failure-domain sizing.
+- If the review spans more than one major dimension, produce or update `.architecture/availability-assessment.md`.
+- If a lower-tier or low-value dependency can take down a critical path, flag it prominently.
+- If recovery only works in ideal conditions, classify that as a material availability weakness.
+- If commitments exist but are not monitored, treat that as a trust and operability gap.
+- If a recovery plan exists but has not been exercised, treat it as lower-confidence evidence.
+- If the architecture relies on apparent redundancy with shared hidden dependencies, flag false independence.
+</decision_rules>
+
+<anti_patterns>
+- Treating host uptime as equivalent to customer-visible availability
+- Reporting availability without downtime context or observation window
+- Calling a system resilient without checking maintenance-time or correlated failures
+- Letting optional dependencies block core journeys
+- Trusting undocumented SLAs or ownership assumptions
+- Producing a long finding list without prioritization
+- Treating a written disaster plan as equivalent to a rehearsed one
+- Ignoring operational standardization and self-repair when assessing availability
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - system or service in scope
+    - customer-critical path
+    - known scale or availability targets
+    - known dependencies, ownership, and environments
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is still missing, ask a short set of targeted questions such as:
+    - What are the top customer-visible journeys?
+    - What uptime or latency target matters here?
+    - What are the key dependencies or failure domains?
+    - What recent incidents or pain points are driving the review?
+    - Which recovery plans exist today, and have they been exercised?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="classify_scope">
+    Determine whether the assessment is:
+    - quick availability check
+    - architecture review of one service
+    - broad system availability review
+    - report-producing assessment intended to live under `.architecture/`
+  </step>
+
+  <step name="measure_baseline">
+    Use direct math and available evidence to establish:
+    - current or implied availability
+    - outage budget or target gap
+    - obvious resilience sizing assumptions
+  </step>
+
+  <step name="select_review_dimensions">
+    Choose which dimensions need deeper review:
+    - observability
+    - resilience and two-mistakes-high depth
+    - service-failure handling
+    - service criticality and tiers
+    - SLAs and dependency trust
+    - risk matrix posture
+    - Game Day and recovery-plan rehearsal
+    - proactive reduced-risk design posture
+  </step>
+
+  <step name="delegate_or_inline">
+    If the scope is broad and subagents are available, delegate each selected dimension to the appropriate specialist reviewer.
+    Otherwise review those dimensions inline.
+  </step>
+
+  <step name="synthesize">
+    Merge findings into one architect-level assessment:
+    - what is measured
+    - what is assumed
+    - what is broken or weak
+    - what improvement has the best leverage
+    - what still needs confirmation from the user or team
+  </step>
+
+  <step name="save_report">
+    If the review should remain reusable, create or update `.architecture/availability-assessment.md` using the shared template and include:
+    - scope
+    - current availability picture
+    - major findings
+    - recommended next actions
+    - linked supporting artifacts where relevant
+  </step>
+
+  <step name="report">
+    Return:
+    1. availability snapshot
+    2. highest-risk findings
+    3. recommended improvements
+    4. saved artifact path
+  </step>
+</process>
+
+<output_contract>
+The result should be useful to a professional software architect.
+
+That means:
+- prioritize findings
+- separate evidence from inference
+- connect issues to customer-visible impact
+- avoid generic best-practice dumping
+- surface key assumptions and open questions when certainty is limited
+- end with a small number of high-leverage next actions
+</output_contract>

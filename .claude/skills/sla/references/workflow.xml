@@ -1,0 +1,117 @@
+<purpose>
+Review or define internal service commitments that create useful trust between service teams.
+
+This workflow is for architect-level work on latency, availability, error-rate, and traffic commitments that should be explicit, measurable, and operationally meaningful.
+</purpose>
+
+<core_principle>
+Use the smallest set of monitored commitments that consumers actually need.
+
+An SLA that cannot be measured, alerted on, and explained to a dependency is not useful.
+</core_principle>
+
+<collaboration_principle>
+Understand who depends on the commitment and why before writing targets.
+
+Ask focused questions when missing context about consumer needs, current pain, dependency limits, or monitoring maturity would materially change the SLA set. If the consumer and metric picture is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- metric and commitment definition
+- dependency realism review
+- monitoring, alerting, and dashboard readiness
+
+Otherwise keep the work inline.
+</runtime_compatibility>
+
+<required_reading>
+Read `./service-level-agreements.md` before defining or critiquing internal SLAs or SLOs.
+</required_reading>
+
+<saved_artifacts>
+When the result should remain reusable, save under `.architecture/`:
+- `internal-slas.md`
+- `internal-sla-matrix.md`
+- `service-sla-dashboard-notes.md`
+</saved_artifacts>
+
+<decision_rules>
+- Prefer one understandable SLA set over many consumer-specific variations unless there is a real reason to diverge.
+- If dependencies cannot support the proposed commitment, say so directly instead of restating the target.
+- Use percentile SLAs for variable latency only when the percentile reflects real consumer pain.
+- Use conditional SLAs only when the condition can be measured and explained clearly.
+</decision_rules>
+
+<anti_patterns>
+- Large decorative SLA sets nobody uses
+- Targets that are impossible given dependency behavior
+- Dashboards without agreed thresholds
+- Commitments that consumers do not actually care about
+- Percentile targets that hide unacceptable tail latency
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - service in scope
+    - major consumers
+    - current commitments or targets
+    - known measurement and alerting setup
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - Which consumers rely on this service most heavily?
+    - What failures or delays actually hurt them?
+    - What can the dependencies realistically support?
+    - Which metrics are already measured and alertable?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="identify_commitments">
+    List the commitments consumers actually rely on:
+    - latency
+    - uptime
+    - error rate
+    - traffic or throughput
+    - hard service limits
+  </step>
+
+  <step name="test_reality">
+    Verify that dependency performance, service design, and scale assumptions make the commitments realistic.
+  </step>
+
+  <step name="test_observability">
+    Verify for each commitment:
+    - measurement source
+    - alerting path
+    - dashboard visibility
+    - consumer visibility where needed
+  </step>
+
+  <step name="simplify">
+    Remove or compress low-value commitments until the set is small enough to be remembered and operated.
+  </step>
+
+  <step name="report">
+    Return:
+    1. SLA snapshot
+    2. unrealistic or missing commitments
+    3. monitoring and dashboard gaps
+    4. best saved SLA artifact
+  </step>
+</process>
+
+<output_contract>
+Professional output should help a team negotiate and operate a commitment, not merely define one.
+
+Always connect targets to:
+- consumer need
+- dependency realism
+- measurement and alertability
+- any assumptions or open questions that still affect the commitment
+</output_contract>

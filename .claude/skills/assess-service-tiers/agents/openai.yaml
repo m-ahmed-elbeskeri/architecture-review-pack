@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Service Tiers"
+  short_description: "Assess service criticality tiers"
+  default_prompt: "Use $assess-service-tiers to assign service tiers and identify critical versus noncritical dependencies."

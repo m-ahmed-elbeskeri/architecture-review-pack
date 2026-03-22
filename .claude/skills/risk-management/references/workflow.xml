@@ -1,0 +1,157 @@
+<purpose>
+Identify, prioritize, and track known risks with a living risk matrix, then pair important risks with mitigations and recovery plans.
+
+This workflow is for architect- and management-level risk review where the outcome should influence planning, mitigation work, and incident readiness.
+</purpose>
+
+<core_principle>
+Keep likelihood and severity separate.
+
+Use the matrix to guide decisions, not to create a perfect spreadsheet. A living tool the team actually uses is more valuable than an exhaustive but stale inventory.
+</core_principle>
+
+<collaboration_principle>
+Understand team scope, recent pain, and current planning posture before ranking risks.
+
+Ask focused questions when missing context about team boundaries, recent incidents, risk appetite, review cadence, or existing recovery plans would materially change prioritization. If the risk posture is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- risk discovery
+- prioritization and ranking
+- mitigation and recovery planning
+
+Otherwise keep the work inline.
+</runtime_compatibility>
+
+<required_reading>
+Read `./using-risk-management.md` before building or revising a risk matrix.
+Load these when the scope includes preparedness or proactive design:
+- `./game-days.md`
+- `./building-systems-with-reduced-risk.md`
+</required_reading>
+
+<saved_artifacts>
+When the result should remain live across planning cycles, save under `.architecture/`:
+- `risk-matrix.md`
+- `risk-mitigation-plan.md`
+- `recovery-plan.md`
+- `disaster-recovery-plan.md`
+- `game-day-plan.md`
+- `game-day-report.md`
+- `reduced-risk-review.md`
+</saved_artifacts>
+
+<decision_rules>
+- High/high risks deserve immediate attention.
+- Low/high risks are easy to miss and often deserve mitigation even when they are rare.
+- Do not confuse mitigation with root-cause removal.
+- If a risk is important enough to discuss repeatedly, it is important enough to track explicitly.
+- If a recovery or disaster plan has not been exercised recently, treat confidence in that plan as limited.
+- If a Game Day would materially reduce uncertainty around an important risk, recommend one explicitly.
+- Prefer low-complexity risk reducers before adding elaborate new machinery.
+</decision_rules>
+
+<anti_patterns>
+- Mixing likelihood and severity into one vague "priority" feeling
+- Creating a matrix once and never reviewing it
+- Treating mitigation plans as if they removed the risk
+- Keeping triggered and recovery plans only in people's heads
+- Writing recovery or disaster plans and never exercising them
+- Mistaking apparent redundancy for real independence
+- Adding so much resilience machinery that the mitigation becomes a new major risk source
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - team or service scope
+    - recent incidents or recurring pain
+    - existing matrix or planning rhythm
+    - known recovery plans
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - What are the most painful recent incidents or near misses?
+    - Does a risk matrix already exist, and how often is it reviewed?
+    - Which plans exist today for recovery or disaster scenarios?
+    - What risks does leadership or the team worry about most right now?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="identify">
+    List known risks from:
+    - architecture
+    - operations and incidents
+    - support load
+    - technical debt
+    - stakeholder concerns
+    - missing capabilities or controls
+  </step>
+
+  <step name="prioritize">
+    Assign likelihood and severity separately.
+    Find:
+    - high/high risks
+    - low/high risks that are easy to ignore
+    - noisy high/low risks worth reducing
+  </step>
+
+  <step name="decide_response">
+    For each important risk, decide whether to:
+    - fix it
+    - mitigate it
+    - add or improve a recovery plan
+    - validate the plan with a Game Day
+    - explicitly accept it for now
+  </step>
+
+  <step name="check_rehearsal">
+    Ask whether important mitigations and recovery plans have been:
+    - documented only
+    - rehearsed in staging
+    - exercised in production under controlled conditions
+  </step>
+
+  <step name="check_proactive_reduction">
+    Review whether the architecture is proactively reducing risk through:
+    - redundancy
+    - real independence
+    - security-minded design
+    - simplicity
+    - self-repair
+    - standardized operations
+  </step>
+
+  <step name="check_liveness">
+    Ask whether the matrix is:
+    - owned
+    - monitored
+    - reviewed regularly
+    - used during planning
+  </step>
+
+  <step name="report">
+    Return:
+    1. risk snapshot
+    2. highest-priority risks
+    3. mitigation, rehearsal, and monitoring gaps
+    4. best saved risk artifact
+  </step>
+</process>
+
+<output_contract>
+Professional output should make the next planning decision easier.
+
+Always emphasize:
+- which risks matter most
+- whether they need fixing or mitigation
+- whether recovery confidence is theoretical or exercised
+- which assumptions still affect the ranking
+- what should be tracked in a living artifact
+</output_contract>

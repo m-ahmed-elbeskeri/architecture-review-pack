@@ -1,0 +1,128 @@
+<purpose>
+Assess dependency failure behavior, cascading risk, and how services should degrade, back off, or fail fast when downstream systems misbehave.
+
+This workflow is for architect-level review of dependency topology, failure containment, and response-contract integrity.
+</purpose>
+
+<core_principle>
+Failures should stay local.
+
+Preserve your own API contract even when a dependency breaks its contract. If a dependency is erratic, your response should become more deliberate, not more erratic.
+</core_principle>
+
+<collaboration_principle>
+Understand the hot path and desired degraded behavior before criticizing failure handling.
+
+Ask focused questions when missing context about key dependencies, retry semantics, service limits, fallback expectations, or current incidents would materially change the recommendation. If the dependency path is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- dependency DAG mapping
+- failure-mode detection and response review
+- mitigation and graceful-handling design
+
+Otherwise keep the work inline and synthesis-first.
+</runtime_compatibility>
+
+<required_reading>
+Read `./dealing-with-service-failures.md` before reviewing behavior or designing mitigations.
+</required_reading>
+
+<saved_artifacts>
+When the graph or mitigation work is worth reusing, save under `.architecture/`:
+- `service-dependency-dag.mmd` for topology and cascade visibility
+- `service-failure-review.md` for narrative failure assessment
+- `dependency-criticality-review.md` when service tiers matter
+</saved_artifacts>
+
+<decision_rules>
+- If a dependency issue can corrupt your response contract, treat it as higher priority than a simple timeout problem.
+- If retries increase load on an already degraded dependency, classify them as a risk amplifier rather than a mitigation.
+- If a request is doomed, prefer fail-fast over resource-consuming partial execution.
+- If the system needs a reusable picture of dependencies, produce a saved artifact instead of only prose.
+</decision_rules>
+
+<anti_patterns>
+- Blind retries without retryability semantics
+- Long timeouts that simply pass downstream pain upstream
+- Returning garbage or semantically invalid fallback data
+- Letting optional or low-value dependencies block hot paths
+- Failing to distinguish permanent errors from transient ones
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - service or flow in scope
+    - critical consumer path
+    - key dependencies
+    - known failure symptoms or incidents
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - Which dependency failures hurt customers most today?
+    - What behavior is acceptable during degradation?
+    - Are retries, timeouts, and circuit breakers already in place?
+    - Which calls are optional versus mandatory on the hot path?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="map_dag">
+    Identify:
+    - upstream consumers
+    - downstream dependencies
+    - shared hot-path dependencies
+    - likely fan-out points for cascade
+  </step>
+
+  <step name="review_failure_modes">
+    Check for:
+    - slow responses
+    - missing responses
+    - garbled responses
+    - parseable but invalid responses
+    - out-of-bounds results
+  </step>
+
+  <step name="review_contract_integrity">
+    Ask whether the service response remains:
+    - predictable
+    - understandable
+    - reasonable
+    under each failure mode
+  </step>
+
+  <step name="choose_mitigations">
+    Prefer:
+    - graceful degradation
+    - graceful backoff
+    - circuit breakers
+    - explicit service limits
+    - fail-fast validation
+    over vague "add retries" guidance
+  </step>
+
+  <step name="report">
+    Return:
+    1. critical path and dependency DAG summary
+    2. highest-risk cascading paths
+    3. best graceful-handling or containment options
+    4. saved artifact recommendation if the result should remain reusable
+  </step>
+</process>
+
+<output_contract>
+Outputs should help a senior engineer decide what to harden first.
+
+Always connect the recommendation to:
+- blast radius
+- consumer impact
+- contract integrity
+- implementation leverage
+- any key assumptions still awaiting confirmation
+</output_contract>

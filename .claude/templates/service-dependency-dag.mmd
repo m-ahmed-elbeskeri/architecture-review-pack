@@ -1,0 +1,11 @@
+graph TD
+  ConsumerA["Consumer A"] --> Service["Our Service"]
+  ConsumerB["Consumer B"] --> Service
+  Service --> DepA["Service A"]
+  Service --> DepB["Service B"]
+  Service --> DepC["Service C"]
+
+  classDef focal fill:#f6f2d4,stroke:#7c6a00,color:#2b2400;
+  classDef dep fill:#e4eef9,stroke:#335d92,color:#11243f;
+  class Service focal;
+  class DepA,DepB,DepC,ConsumerA,ConsumerB dep;

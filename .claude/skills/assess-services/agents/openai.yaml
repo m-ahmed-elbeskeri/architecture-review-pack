@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess Services"
+  short_description: "Assess service behavior and failures"
+  default_prompt: "Use $assess-services to review service dependencies, cascading failure risk, and graceful degradation options."

@@ -1,0 +1,113 @@
+<purpose>
+Assign service criticality tiers and use them to reason about dependency importance, graceful degradation, and response urgency.
+
+This workflow is for making service criticality actionable rather than merely labeled.
+</purpose>
+
+<core_principle>
+Tier labels are operational tools, not decorations.
+
+A lower-tier service should not be allowed to take down a higher-tier path without deliberate handling, and a higher-tier label should carry operational consequences.
+</core_principle>
+
+<collaboration_principle>
+Understand customer journeys and business impact before assigning labels.
+
+Ask focused questions when missing context about revenue impact, customer journeys, tolerance for degradation, or incident response expectations would materially change the tiering decision. If the impact model is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- tier assignment based on customer/business impact
+- dependency criticality analysis
+- response-urgency and graceful-degradation planning
+
+Otherwise keep the work inline.
+</runtime_compatibility>
+
+<required_reading>
+Read `./service-tiers.md` before assigning or challenging tier labels.
+</required_reading>
+
+<saved_artifacts>
+When the result should remain reusable, save under `.architecture/`:
+- `service-tiers.md`
+- `service-tier-matrix.md`
+- `dependency-criticality-review.md`
+</saved_artifacts>
+
+<decision_rules>
+- Tier from customer and business impact, not internal complexity.
+- If the label and the actual response expectations disagree, call out the mismatch.
+- If a higher-tier service depends on a lower-tier service without graceful handling, raise it as a design flaw.
+</decision_rules>
+
+<anti_patterns>
+- Labeling everything Tier 1
+- Labeling by team status instead of business impact
+- Using tiers only for slides, not for resilience and incident policy
+- Ignoring the tier relationships of dependencies
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - services in scope
+    - customer-visible journeys
+    - business or revenue impact
+    - known dependencies
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - What fails for the customer if this service is unavailable?
+    - Does a short outage affect revenue directly or indirectly?
+    - Is degraded behavior acceptable, and for how long?
+    - How urgently would the team respond to a failure here?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="assign_tiers">
+    Estimate tier based on:
+    - customer inability to complete core journeys
+    - direct revenue impact
+    - short-term business disruption
+    - whether failure is noticeable or merely inconvenient
+  </step>
+
+  <step name="compare_dependencies">
+    Classify each key dependency as:
+    - critical
+    - noncritical
+    by comparing tier levels
+  </step>
+
+  <step name="review_handling">
+    Identify where higher-tier services need:
+    - graceful degradation
+    - caching
+    - fallback behavior
+    - explicit failure isolation
+  </step>
+
+  <step name="report">
+    Return:
+    1. tier snapshot
+    2. highest-risk critical dependencies
+    3. graceful-degradation priorities
+    4. best saved tier artifact if this should become shared guidance
+  </step>
+</process>
+
+<output_contract>
+Do not just assign a label.
+
+Explain:
+- why the label fits
+- what operational expectation follows from it
+- what assumptions the tier depends on
+- where dependency handling must change because of it
+</output_contract>

@@ -1,0 +1,119 @@
+{
+  "suite_name": "availability-architecture-review-pack",
+  "sample_system": ".claude/examples/ecommerce-modernized/",
+  "evals": [
+    {
+      "id": "availability-01",
+      "skill": "assess-availability",
+      "prompt": "Assess the real availability posture of the storefront and checkout journey using the ecommerce-modernized example. Ask only the missing questions that materially change the assessment and write a reusable report under .architecture/availability-assessment.md if warranted.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "expected_focus": [
+        "customer-visible hot paths",
+        "missing or weak observability",
+        "dependency cascades",
+        "availability improvement priorities"
+      ]
+    },
+    {
+      "id": "service-architecture-01",
+      "skill": "service-architecture",
+      "prompt": "Review the ecommerce-modernized example and decide whether the current service boundaries are helping or hurting. Call out premature splits, false service boundaries, and data-ownership problems.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "expected_focus": [
+        "real versus premature service boundaries",
+        "shared-database risk",
+        "migration economics",
+        "operability tradeoffs"
+      ]
+    },
+    {
+      "id": "services-01",
+      "skill": "assess-services",
+      "prompt": "Review the product-detail and checkout paths in the ecommerce-modernized example. Identify the highest-risk failure cascades and recommend graceful degradation behavior instead of all-or-nothing failure.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+      ],
+      "expected_focus": [
+        "DAG and hot dependencies",
+        "graceful degradation",
+        "retry and timeout risk",
+        "critical versus noncritical failure handling"
+      ]
+    },
+    {
+      "id": "ownership-01",
+      "skill": "assess-service-ownership",
+      "prompt": "Use STOSA to review ownership in the ecommerce-modernized example. Flag where teams are split across code, data, and operations in ways that make accountability weak.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "expected_focus": [
+        "single-team accountability",
+        "ownership ambiguity",
+        "incident and deploy responsibility",
+        "smallest useful org changes"
+      ]
+    },
+    {
+      "id": "tiers-01",
+      "skill": "assess-service-tiers",
+      "prompt": "Assign service tiers for the ecommerce-modernized example and identify where Tier 1 paths are depending unsafely on lower-tier services.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+      ],
+      "expected_focus": [
+        "tier assignments",
+        "dependency criticality",
+        "customer impact",
+        "required graceful handling"
+      ]
+    },
+    {
+      "id": "sla-01",
+      "skill": "sla",
+      "prompt": "Propose a small, realistic set of internal SLAs for the ecommerce-modernized example. Keep them measurable, consumer-driven, and suitable for shared dashboards.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+      ],
+      "expected_focus": [
+        "latency and availability commitments",
+        "consumer usefulness",
+        "monitorability",
+        "dependency realism"
+      ]
+    },
+    {
+      "id": "risk-01",
+      "skill": "risk-management",
+      "prompt": "Build a practical risk matrix for the ecommerce-modernized example. Rank the biggest offenders by likelihood and severity and recommend one mitigation plan and one Game Day worth running next.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "expected_focus": [
+        "likelihood versus severity",
+        "risk prioritization",
+        "mitigation planning",
+        "Game Day selection"
+      ]
+    }
+  ]
+}

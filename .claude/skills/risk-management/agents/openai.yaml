@@ -1,0 +1,4 @@
+interface:
+  display_name: "Risk Management"
+  short_description: "Build risk matrices and mitigation plans"
+  default_prompt: "Use $risk-management to identify key risks, build a risk matrix, and propose mitigations and recovery plans."
