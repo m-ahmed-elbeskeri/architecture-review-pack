@@ -51,19 +51,20 @@
       ]
     },
     {
-      "id": "ownership-01",
-      "skill": "assess-service-ownership",
-      "prompt": "Use STOSA to review ownership in the ecommerce-modernized example. Flag where teams are split across code, data, and operations in ways that make accountability weak.",
+      "id": "service-contract-01",
+      "skill": "service-contract",
+      "prompt": "Define the service contract for the customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support/on-call model, and the smallest useful set of internal commitments explicit.",
       "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
         ".claude/examples/ecommerce-modernized/service-inventory.md",
         ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
         ".claude/examples/ecommerce-modernized/architecture-decisions.md"
       ],
       "expected_focus": [
         "single-team accountability",
-        "ownership ambiguity",
-        "incident and deploy responsibility",
-        "smallest useful org changes"
+        "primary consumers and customer journeys",
+        "small measurable commitment set",
+        "support and escalation clarity"
       ]
     },
     {
@@ -80,22 +81,6 @@
         "dependency criticality",
         "customer impact",
         "required graceful handling"
-      ]
-    },
-    {
-      "id": "sla-01",
-      "skill": "sla",
-      "prompt": "Propose a small, realistic set of internal SLAs for the ecommerce-modernized example. Keep them measurable, consumer-driven, and suitable for shared dashboards.",
-      "inputs": [
-        ".claude/examples/ecommerce-modernized/system-overview.md",
-        ".claude/examples/ecommerce-modernized/service-inventory.md",
-        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
-      ],
-      "expected_focus": [
-        "latency and availability commitments",
-        "consumer usefulness",
-        "monitorability",
-        "dependency realism"
       ]
     },
     {

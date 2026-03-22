@@ -10,9 +10,8 @@ Canonical editable skill definitions now live under `.claude/skills/`:
 - `.claude/skills/assess-availability/`
 - `.claude/skills/service-architecture/`
 - `.claude/skills/assess-services/`
-- `.claude/skills/assess-service-ownership/`
+- `.claude/skills/service-contract/`
 - `.claude/skills/assess-service-tiers/`
-- `.claude/skills/sla/`
 - `.claude/skills/risk-management/`
 
 Use the repository's custom agents for availability-oriented work when supported.
@@ -69,7 +68,6 @@ Core principles:
 - Check whether service splits reduce local complexity without making the whole system harder to operate.
 - Check whether data is localized to the service that owns it and whether partitioning is actually necessary.
 - Check whether dependency failures stay local or cascade, and save complex DAG reviews under `.architecture/` when useful.
-- Check whether each service has one accountable team and save ownership tracking artifacts under `.architecture/` when useful.
+- Check whether each service has a real operating contract with one accountable owner, clear consumers, and usable commitments, and save contract artifacts under `.architecture/` when useful.
 - Check whether tier labels reflect real business impact and save tier artifacts under `.architecture/` when useful.
-- Check whether internal service commitments are realistic and monitored, and save SLA artifacts under `.architecture/` when useful.
 - Check whether top risks are explicitly tracked, prioritized, and paired with mitigations or recovery plans, and save those artifacts under `.architecture/` when useful.

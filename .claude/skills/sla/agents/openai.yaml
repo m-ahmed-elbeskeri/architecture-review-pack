@@ -1,4 +1,0 @@
-interface:
-  display_name: "SLA"
-  short_description: "Review internal service SLAs"
-  default_prompt: "Use $sla to review internal SLAs, latency targets, and service-to-service commitments."

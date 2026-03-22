@@ -1,0 +1,4 @@
+interface:
+  display_name: "Service Contract"
+  short_description: "Review ownership and service commitments together"
+  default_prompt: "Use $service-contract to review the full service contract: owner, consumers, criticality, support model, and the small set of internal commitments that make the service trustworthy."

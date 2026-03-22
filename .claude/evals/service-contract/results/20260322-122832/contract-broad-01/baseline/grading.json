@@ -1,0 +1,37 @@
+{
+  "passed": 5,
+  "total": 6,
+  "pass_rate": 0.8333,
+  "checks": [
+    {
+      "name": "mentions_accountable_owner",
+      "passed": true,
+      "evidence": "accountable owner"
+    },
+    {
+      "name": "mentions_consumers_or_journeys",
+      "passed": true,
+      "evidence": "consumer"
+    },
+    {
+      "name": "mentions_commitments",
+      "passed": true,
+      "evidence": "commitment"
+    },
+    {
+      "name": "mentions_support_or_escalation",
+      "passed": true,
+      "evidence": "support"
+    },
+    {
+      "name": "mentions_split_ownership",
+      "passed": true,
+      "evidence": "catalog-api"
+    },
+    {
+      "name": "mentions_monitoring_gap",
+      "passed": false,
+      "evidence": ""
+    }
+  ]
+}

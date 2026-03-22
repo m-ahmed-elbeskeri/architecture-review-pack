@@ -1,0 +1,149 @@
+<purpose>
+Review or define a service contract that makes service ownership and service-to-service expectations explicit.
+
+This workflow is for architect-level work where the useful unit is the contract itself: who owns the service, who consumes it, what customer journeys depend on it, what it promises, and how those promises are operated.
+</purpose>
+
+<core_principle>
+A service contract is only real when ownership and commitments align.
+
+If no one owns the service end to end, or if the commitments are not measurable and supported by operations, then the contract is incomplete no matter how nice the documentation looks.
+</core_principle>
+
+<collaboration_principle>
+Understand the service relationship before writing the contract.
+
+Ask focused questions when missing context about owner, major consumers, customer-visible journeys, service criticality, on-call model, or current monitoring would materially change the contract. If the relationship is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- ownership and operating-model review
+- consumer and journey mapping
+- commitment and observability review
+
+Otherwise keep the work inline and synthesis-first.
+</runtime_compatibility>
+
+<required_reading>
+Read these before defining or critiquing a service contract:
+- `./service-ownership-stosa.md`
+- `./service-level-agreements.md`
+</required_reading>
+
+<saved_artifacts>
+When the result should remain live, save under `.architecture/`:
+- `service-contract.md` for the primary reusable contract
+- `service-contract-matrix.md` for cross-service visibility
+
+Use these only when deeper supporting detail is needed:
+- `service-ownership-matrix.md`
+- `internal-sla-matrix.md`
+- `service-sla-dashboard-notes.md`
+</saved_artifacts>
+
+<decision_rules>
+- If a service has no single accountable owner, classify the contract as structurally weak.
+- If the service has consumers but no explicit commitments, classify the contract as incomplete.
+- If commitments exist but are not measured, alerted, or dashboarded, classify the contract as low-confidence.
+- Prefer one understandable contract that covers owner, consumers, support, and commitments over fragmented ownership and SLA documents that teams have to mentally stitch together.
+- If service tier or criticality assumptions materially affect the contract, state them explicitly.
+</decision_rules>
+
+<anti_patterns>
+- code ownership without deploy, incident, or data accountability
+- "everyone owns it" or "platform owns it" ambiguity
+- decorative SLA lists with no consumer and no monitoring path
+- hidden support teams acting as de facto owners
+- critical services with no explicit escalation or support model
+- contracts that define targets but not who is accountable for meeting them
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - service or path in scope
+    - likely owning team
+    - major consumers
+    - customer-visible journeys affected
+    - current commitments, support model, and important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - Who is accountable for API, data, deploys, and incidents?
+    - Which services or teams consume this service most heavily?
+    - What failures or delays actually hurt those consumers?
+    - Who gets paged, who supports, and who escalates today?
+    - Which commitments are already measured and visible on dashboards?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="map_contract_parties">
+    Identify:
+    - accountable owner
+    - support or platform partners
+    - primary consumers
+    - backup or escalation contacts
+  </step>
+
+  <step name="map_operating_model">
+    Verify ownership of:
+    - API and versioning
+    - data and schema
+    - deploys and rollback
+    - monitoring and alerts
+    - incident response and on-call
+    - SLA/SLO outcomes
+  </step>
+
+  <step name="map_consumer_expectations">
+    Identify what consumers actually rely on:
+    - latency
+    - availability
+    - error-rate expectations
+    - service limits
+    - customer-visible journeys protected
+    - criticality or tier assumptions
+  </step>
+
+  <step name="test_reality">
+    Check whether:
+    - the accountable owner can actually fulfill the contract
+    - dependency behavior makes the commitments realistic
+    - measurement, alerting, and dashboards support the commitments
+    - support and escalation model matches the claimed ownership
+  </step>
+
+  <step name="classify_gaps">
+    Classify the main weaknesses as:
+    - ownership gap
+    - consumer ambiguity
+    - commitment gap
+    - observability gap
+    - escalation/support gap
+  </step>
+
+  <step name="report">
+    Return:
+    1. service contract snapshot
+    2. owners, consumers, and criticality assumptions
+    3. highest-risk contract gaps
+    4. recommended contract updates by now / next / track
+    5. best saved contract artifact
+  </step>
+</process>
+
+<output_contract>
+The result should help teams coordinate around one service without guessing.
+
+Professional output should make clear:
+- who owns the service
+- who depends on it
+- what it promises
+- how that promise is measured and supported operationally
+- which assumptions still need confirmation
+- what should change first
+</output_contract>

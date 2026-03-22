@@ -23,6 +23,6 @@
 
 - Add cached or last-known-good pricing for product-detail pages
 - move product images to CDN-backed object storage
-- publish service tiers and internal SLAs for customer-visible paths
+- publish service tiers and service contracts for customer-visible paths
 - create one living risk matrix for the team that owns the storefront and checkout journey
 - run a Game Day around identity-service latency or pricing-shipping failure

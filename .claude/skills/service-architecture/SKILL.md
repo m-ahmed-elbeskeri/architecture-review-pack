@@ -19,9 +19,9 @@ Load deeper references only when needed:
 
 Default output shape:
 1. Current architecture fit
-2. Boundary candidates or anti-candidates
-3. Data ownership concerns
-4. Recommended next architecture step
+2. Strongest options and rejected alternatives
+3. Boundary and data ownership concerns
+4. Recommended next architecture step with prerequisites and confidence
 
 Do not recommend services by default.
 Do not treat shared database access as a valid service boundary.

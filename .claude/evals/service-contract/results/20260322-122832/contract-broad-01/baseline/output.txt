@@ -1,0 +1,79 @@
+**Service Contract Review**
+- **Owner scope:** Accountable ownership is assigned at the team level because the source material names teams, not individuals.
+
+**Criticality**
+- **Tier 0:** `storefront-web`, `checkout-api`, `pricing-shipping-service`, `identity-service`, `permission-service`, and `order-management` directly block browsing, checkout, or order confirmation.
+- **Tier 1:** `catalog-api` and `image-service` are customer-visible and conversion-sensitive, but the storefront should degrade rather than fully fail when possible.
+- **Out of scope:** `recommendations-api`, `warehouse-fulfillment`, and `weekly-reporting` are important but not part of the highest-criticality contract set; `recommendations-api` should stay non-blocking.
+- **Peak-risk assumption:** Weekday lunch-hour traffic and seasonal launches drive the strictest expectations for availability, rollback readiness, and escalation speed.
+
+**Support Model**
+- **Primary response:** The owning team is first responder and recovery lead for service code, config, and dependency handling.
+- **Incident coordination:** SRE leads Sev1 and multi-service incidents, manages communications, and makes the escalation chain explicit to responders.
+- **Journey ownership:** Commerce Experience owns customer-visible browse degradation; Commerce Core owns checkout and order-confirmation degradation, even when a downstream dependency is the root cause.
+- **Shared data escalation:** Data Platform joins immediately for `catalog-api` and `order-management` storage, schema, backup, replica, or failover issues.
+- **Shared identity escalation:** Platform Identity joins immediately for `identity-service` or `permission-service` latency/error spikes that affect checkout or account flows.
+- **Severity triggers:** Sev1 means checkout unavailable, order creation blocked, or the storefront broadly unavailable; Sev2 means product browsing materially degraded, images unavailable, or major customer-visible latency spikes.
+
+**Storefront Web**
+- **Owner:** Commerce Experience.
+- **Consumers:** End customers on category, product-detail, cart, and account pages.
+- **Criticality:** Tier 0 storefront entrypoint; browsing should feel continuously available during business hours.
+- **Support:** Commerce Experience on-call leads; SRE coordinates when multiple downstream services are implicated.
+- **Commitments:** `recommendations-api` never blocks page render; dependency waits are bounded; pricing or image failures degrade explicitly instead of causing avoidable full-page failure; page-level journey health is monitored.
+
+**Checkout API**
+- **Owner:** Commerce Core.
+- **Consumers:** `storefront-web`.
+- **Criticality:** Tier 0 highest-priority service because checkout is the most business-critical customer-visible path.
+- **Support:** Commerce Core on-call leads; SRE coordinates Sev1; blocking failures escalate immediately to Platform Identity, the pricing owner, payment-gateway contact, and `order-management`.
+- **Commitments:** The API returns a definitive success or failure quickly; all synchronous dependency calls use bounded timeouts; dependency slowness becomes an explicit checkout failure instead of a user-visible hang; telemetry shows whether auth, pricing, payment, or order creation failed.
+
+**Pricing And Shipping**
+- **Owner:** Commerce Core.
+- **Consumers:** `storefront-web` and `checkout-api`.
+- **Criticality:** Tier 0 because pricing failure has already broken both product pages and checkout.
+- **Support:** Commerce Core on-call leads; Data Platform joins for catalog-schema or source-data issues; SRE coordinates customer-visible incidents.
+- **Commitments:** Schema and data changes stay backward-compatible across readers; responses are either valid or explicitly unavailable, never silently partial; the contract supports browse fallback or last-known-good handling and prevents ambiguous checkout totals.
+
+**Identity Service**
+- **Owner:** Platform Identity.
+- **Consumers:** `storefront-web`, `checkout-api`, and other company products.
+- **Criticality:** Tier 0 shared dependency because latency spikes directly cause checkout timeouts and slow account-page loads.
+- **Support:** Platform Identity on-call leads; SRE coordinates shared-platform incidents; Commerce Core and Commerce Experience escalate immediately when customer journeys degrade.
+- **Commitments:** Token validation and session lookup remain suitable for synchronous checkout use; peak-period deployments have rollback-ready change control; supported timeout and cache behavior is documented so consumers can degrade safely.
+
+**Permission Service**
+- **Owner:** Platform Identity.
+- **Consumers:** `storefront-web` account pages and `checkout-api`.
+- **Criticality:** Tier 0 for checkout and Tier 1 for account-page feature gating.
+- **Support:** Platform Identity on-call leads; SRE coordinates when failures affect multiple services or products.
+- **Commitments:** Capability checks stay lightweight for synchronous use; errors and timeouts return explicit signals; permission-model changes are backward-compatible and communicated before rollout.
+
+**Order Management**
+- **Owner:** Commerce Core for service behavior; Data Platform is the required operating partner for the primary database.
+- **Consumers:** `checkout-api`, `warehouse-fulfillment`, `weekly-reporting`, and customer order-status flows.
+- **Criticality:** Tier 0 because it is the authoritative order record and a hard checkout dependency.
+- **Support:** Commerce Core owns application recovery; Data Platform joins immediately for database health, backups, replicas, and failover; SRE may receive the first page but acts as coordinator, not service owner.
+- **Commitments:** Customers are not given order confirmation before authoritative order creation succeeds; reporting and replica use never endanger primary writes; database-change, backup, and failover steps are jointly owned and kept current.
+
+**Catalog API**
+- **Owner:** Commerce Core for API behavior; Data Platform for storage operations.
+- **Consumers:** `storefront-web` and `pricing-shipping-service`.
+- **Criticality:** Tier 1 high-importance browse dependency and upstream input to pricing.
+- **Support:** Commerce Core on-call leads for API defects; Data Platform joins for shared database and schema issues; SRE coordinates if product pages degrade.
+- **Commitments:** Schema changes use compatibility windows across dependent readers; customer-facing reads take priority over reporting-style access; catalog and stock responses are consistent and explicit when data is unavailable.
+
+**Image Service**
+- **Owner:** Commerce Experience.
+- **Consumers:** `storefront-web` and end customers viewing product pages.
+- **Criticality:** Tier 1 because missing images materially reduce conversion, even if a brief outage need not fully block checkout.
+- **Support:** Commerce Experience on-call leads; SRE coordinates infrastructure incidents while the service remains single-VM fragile.
+- **Commitments:** Image failures never break core page render; disk and host health are monitored and paged early; restore steps for the current single-VM design stay documented until CDN-backed storage replaces it.
+
+**Minimum Internal Rules**
+- **Non-blocking behavior:** `recommendations-api` is explicitly non-blocking for product-detail rendering.
+- **Timeout discipline:** Every synchronous dependency in product-detail and checkout has a bounded timeout and a defined fallback or failure mode.
+- **Compatibility discipline:** Any schema or storage change touching catalog, pricing, or orders requires coordination across the owning and operating teams before rollout.
+- **Journey observability:** Product-detail load, checkout success, and order-confirmation success are tracked as first-class health signals, not inferred only from infrastructure.
+- **Recovery readiness:** Every Tier 0 and Tier 1 service has a clear escalation chain and maintained recovery steps, with at least pricing-failure and identity-latency scenarios treated as priority exercises.

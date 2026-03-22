@@ -16,9 +16,9 @@ Load `./references/service-tiers.md` for deeper guidance.
 Save or update tier artifacts under `.architecture/` when the result should stay reusable.
 
 Default output shape:
-1. Tier snapshot
-2. Highest-risk critical dependencies
-3. Graceful-degradation priorities
+1. Tier snapshot with rationale
+2. Highest-risk critical dependencies and tier mismatches
+3. Graceful-degradation and response-urgency priorities
 4. Best saved tier artifact
 
 Tier labels should follow customer and business impact, not internal ego.

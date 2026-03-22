@@ -18,7 +18,7 @@ The example intentionally contains:
 - customer-visible paths that fail too hard on dependency outages
 - false independence between components
 - unclear ownership boundaries
-- missing or weak internal SLAs
+- missing or weak service contracts and internal commitments
 - high-severity data risks
 - good candidates for Game Day exercises
 

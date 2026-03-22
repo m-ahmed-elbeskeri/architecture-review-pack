@@ -13,19 +13,19 @@ They are not the live outputs. Live artifacts should be written to repo-root `.a
 - `service-dependency-dag.mmd`
 - `service-failure-review.md`
 
-### `assess-service-ownership`
+### `service-contract`
+- `service-contract.md`
+- `service-contract-matrix.md`
 - `stosa-assessment.md`
 - `service-ownership-matrix.md`
+- `internal-slas.md`
+- `internal-sla-matrix.md`
+- `service-sla-dashboard-notes.md`
 
 ### `assess-service-tiers`
 - `service-tiers.md`
 - `service-tier-matrix.md`
 - `dependency-criticality-review.md`
-
-### `sla`
-- `internal-slas.md`
-- `internal-sla-matrix.md`
-- `service-sla-dashboard-notes.md`
 
 ### `risk-management`
 - `risk-matrix.md`

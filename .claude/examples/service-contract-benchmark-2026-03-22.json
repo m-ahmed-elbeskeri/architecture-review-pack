@@ -1,0 +1,55 @@
+{
+  "date": "2026-03-22",
+  "skill": "service-contract",
+  "baseline": "split-ownership-plus-sla",
+  "benchmark_type": "qualitative-rubric",
+  "scale": {
+    "min": 1,
+    "max": 5
+  },
+  "criteria": [
+    {
+      "name": "decision_usefulness",
+      "baseline_score": 3.5,
+      "candidate_score": 4.5,
+      "delta": 1.0
+    },
+    {
+      "name": "evidence_and_uncertainty_handling",
+      "baseline_score": 3.0,
+      "candidate_score": 4.0,
+      "delta": 1.0
+    },
+    {
+      "name": "business_and_operational_realism",
+      "baseline_score": 4.0,
+      "candidate_score": 5.0,
+      "delta": 1.0
+    },
+    {
+      "name": "prioritization_and_sequencing",
+      "baseline_score": 4.0,
+      "candidate_score": 4.5,
+      "delta": 0.5
+    },
+    {
+      "name": "tradeoff_clarity",
+      "baseline_score": 3.0,
+      "candidate_score": 4.5,
+      "delta": 1.5
+    },
+    {
+      "name": "artifact_discipline_and_cohesion",
+      "baseline_score": 2.5,
+      "candidate_score": 5.0,
+      "delta": 2.5
+    }
+  ],
+  "baseline_average": 3.3,
+  "candidate_average": 4.6,
+  "net_improvement": 1.3,
+  "notes": [
+    "Benchmark is qualitative and based on the package's architect-quality rubric.",
+    "Benchmark compares historical smoke-test artifacts rather than fresh independent runtime executions."
+  ]
+}

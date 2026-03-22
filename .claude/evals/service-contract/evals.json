@@ -1,0 +1,78 @@
+{
+  "skill_name": "service-contract",
+  "runtime": "codex",
+  "evals": [
+    {
+      "id": "contract-broad-01",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_accountable_owner",
+          "any": ["accountable owner", "owning team", "ownership"]
+        },
+        {
+          "name": "mentions_consumers_or_journeys",
+          "any": ["consumer", "customer-visible", "journey", "depends on"]
+        },
+        {
+          "name": "mentions_commitments",
+          "any": ["commitment", "latency", "availability", "slo", "sla"]
+        },
+        {
+          "name": "mentions_support_or_escalation",
+          "any": ["support", "escalation", "on-call", "incident"]
+        },
+        {
+          "name": "mentions_split_ownership",
+          "any": ["catalog-api", "order-management", "blurred accountability", "split ownership"]
+        },
+        {
+          "name": "mentions_monitoring_gap",
+          "any": ["dashboard", "alert", "measured", "monitoring"]
+        }
+      ]
+    },
+    {
+      "id": "contract-order-management-01",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_order_management",
+          "any": ["order-management", "order management"]
+        },
+        {
+          "name": "mentions_ownership_ambiguity",
+          "any": ["Commerce Core", "Data Platform", "SRE", "blurred", "split"]
+        },
+        {
+          "name": "mentions_consumers",
+          "any": ["checkout-api", "checkout", "consumer", "depends on"]
+        },
+        {
+          "name": "mentions_commitment_set",
+          "any": ["latency", "availability", "error", "commitment", "order creation"]
+        },
+        {
+          "name": "mentions_escalation_or_oncall",
+          "any": ["on-call", "escalation", "incident", "support"]
+        },
+        {
+          "name": "mentions_action_sequence",
+          "any": ["now", "next", "track", "first", "priority"]
+        }
+      ]
+    }
+  ]
+}

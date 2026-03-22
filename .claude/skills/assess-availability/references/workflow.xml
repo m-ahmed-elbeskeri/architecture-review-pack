@@ -26,7 +26,7 @@ Recommended specialist split:
 - `availability-resiliency-reviewer` for redundancy, failure domains, and recovery depth
 - `availability-service-failure-reviewer` for dependency DAGs, graceful degradation, and cascade control
 - `availability-service-tier-reviewer` for service criticality and dependency importance
-- `availability-sla-reviewer` for internal commitments and trust assumptions
+- `availability-ownership-reviewer` and `availability-sla-reviewer` when ownership and service commitments both need review
 - `availability-risk-reviewer` for risk matrix and mitigation posture
 
 If subagent spawning is unavailable or unnecessary, perform the assessment inline using the same dimensions.
@@ -41,7 +41,8 @@ Read these sources at the start of a substantial assessment:
 Load these only when relevant to the scope:
 - `../../assess-services/references/dealing-with-service-failures.md`
 - `../../assess-service-tiers/references/service-tiers.md`
-- `../../sla/references/service-level-agreements.md`
+- `../../service-contract/references/service-ownership-stosa.md`
+- `../../service-contract/references/service-level-agreements.md`
 - `../../risk-management/references/using-risk-management.md`
 - `../../risk-management/references/game-days.md`
 - `../../risk-management/references/building-systems-with-reduced-risk.md`
@@ -54,7 +55,7 @@ Default reusable output:
 Use additional shared templates only when they materially improve reuse:
 - `service-dependency-dag.mmd` for complex dependency topology
 - `dependency-criticality-review.md` for tier-sensitive dependency handling
-- `internal-slas.md` for commitment review
+- `service-contract.md` for ownership and commitment review
 - `risk-matrix.md` for ongoing risk tracking
 - `game-day-plan.md` for recovery-plan validation work
 - `reduced-risk-review.md` for proactive design hardening
@@ -134,7 +135,7 @@ Preferred specialist reviewers already available in `.claude/agents/`:
     - resilience and two-mistakes-high depth
     - service-failure handling
     - service criticality and tiers
-    - SLAs and dependency trust
+    - service contracts and dependency trust
     - risk matrix posture
     - Game Day and recovery-plan rehearsal
     - proactive reduced-risk design posture

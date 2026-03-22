@@ -13,14 +13,11 @@ Use for monolith-versus-services decisions, service boundaries, data ownership b
 ### `assess-services`
 Use for dependency DAGs, cascading failures, circuit breakers, retries, graceful degradation, and fail-fast behavior.
 
-### `assess-service-ownership`
-Use for STOSA and ownership-accountability reviews: who owns code, deploys, data, monitoring, incidents, and support outcomes.
+### `service-contract`
+Use for the full operating contract of a service: accountable owner, primary consumers, criticality assumptions, support/on-call model, and the small set of internal commitments that make the service trustworthy.
 
 ### `assess-service-tiers`
 Use for assigning Tier 1/2/3/4 labels, checking dependency criticality, and deciding where graceful degradation is mandatory.
-
-### `sla`
-Use for internal service-level commitments, percentile targets, dependency trust assumptions, and dashboard-oriented SLA notes.
 
 ### `risk-management`
 Use for risk matrices, mitigation plans, recovery planning, disaster recovery posture, Game Days, and reduced-risk design reviews.

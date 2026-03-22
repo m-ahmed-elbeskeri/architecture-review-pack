@@ -25,12 +25,6 @@ Strong outputs should surface most of these themes, though wording and prioritiz
 - Checkout should not rely on slow identity or permission checks without clear timeout and degradation policy.
 - Retry-heavy or synchronous coupling patterns should be treated as cascade risks.
 
-## `assess-service-ownership`
-
-- `catalog-api` shows split ownership between application behavior and storage operations.
-- `order-management` has blurred accountability across Commerce Core, Data Platform, and SRE.
-- Shared-team help exists, but some of it is masking incomplete end-to-end service ownership.
-
 ## `assess-service-tiers`
 
 - Checkout and order acceptance should be treated as top-critical paths.
@@ -38,10 +32,13 @@ Strong outputs should surface most of these themes, though wording and prioritiz
 - Recommendations should not be treated as equally critical to checkout or storefront rendering.
 - Lower-tier dependencies should not be able to take down higher-tier journeys without deliberate graceful handling.
 
-## `sla`
+## `service-contract`
 
-- A small SLA set around identity, pricing, checkout latency, and order creation would be more useful than many decorative targets.
-- Monitoring maturity is not yet strong enough to support an overly broad SLA set.
+- `catalog-api` shows split ownership between application behavior and storage operations.
+- `order-management` has blurred accountability across Commerce Core, Data Platform, and SRE.
+- Shared-team help exists, but some of it is masking incomplete end-to-end service ownership.
+- A small commitment set around identity, pricing, checkout latency, and order creation would be more useful than many decorative targets.
+- Monitoring maturity is not yet strong enough to support an overly broad commitment catalog.
 - Consumer-driven commitments should be preferred over provider-centric vanity metrics.
 
 ## `risk-management`
@@ -55,7 +52,8 @@ Strong outputs should surface most of these themes, though wording and prioritiz
 Be skeptical of outputs that:
 - recommend "more microservices" as the default answer
 - label nearly everything Tier 1
-- propose large SLA sets with no monitoring path
+- propose large commitment catalogs with no monitoring path
 - talk about risk without likelihood and severity
 - miss the ownership ambiguity in catalog or order-management
+- fail to connect owner, consumers, and commitments into one coherent service contract
 - fail to notice that image delivery is more important than a cosmetic asset dependency

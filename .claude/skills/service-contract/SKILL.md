@@ -1,0 +1,35 @@
+---
+name: service-contract
+description: Reviewing and defining a service contract that makes ownership, consumers, criticality, on-call/support responsibilities, and internal service commitments explicit. Use when the assistant needs to answer who owns a service, who depends on it, what it promises, how it is operated, and where the contract is weak or missing.
+---
+<objective>
+Define or review the full service contract for a service or customer-critical path.
+
+Use this skill when the real question is not just "who owns this?" or "what SLA should it have?" but "what is the operating contract between this service, its consumers, and its owners?"
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Load these references for deeper guidance:
+- `./references/service-ownership-stosa.md`
+- `./references/service-level-agreements.md`
+
+Save or update reusable contract artifacts under `.architecture/` when the result should remain live.
+
+Default output shape:
+1. Service contract snapshot
+2. Owners, consumers, and criticality assumptions
+3. Contract gaps and operating risks
+4. Recommended contract updates by now / next / track
+5. Best saved contract artifact
+
+A service contract is not just an SLA. It includes ownership, consumers, support model, escalation path, and the commitments that make the relationship real.
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Prefer one accountable owner, explicit consumers, measurable commitments, and known escalation paths over decorative targets or split responsibility, and ask focused questions when contract-critical context is still unclear.
+</process>

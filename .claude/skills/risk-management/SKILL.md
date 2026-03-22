@@ -20,9 +20,10 @@ Save the result under `.architecture/` when the team needs a living matrix or pl
 
 Default output shape:
 1. Risk snapshot
-2. Highest-priority risks
-3. Mitigation, rehearsal, and monitoring gaps
-4. Best saved risk artifact
+2. Highest-priority risks by likelihood and severity
+3. Fix / mitigate / rehearse / accept recommendations
+4. Mitigation, rehearsal, and monitoring gaps
+5. Best saved risk artifact
 
 Keep likelihood and severity separate.
 Treat untested recovery plans as weaker than rehearsed ones.
