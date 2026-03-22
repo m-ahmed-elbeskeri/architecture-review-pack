@@ -31,6 +31,11 @@ Otherwise keep the work inline and synthesis-first.
 Read these before defining or critiquing a service contract:
 - `./service-ownership-stosa.md`
 - `./service-level-agreements.md`
+
+When generating saved artifacts, also read:
+- `../../templates/service-contract.yaml`
+- `../../templates/service-contract-report.md`
+- `../../templates/service-contract-matrix.md` when the scope spans multiple services
 </required_reading>
 
 <saved_artifacts>

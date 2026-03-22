@@ -1,0 +1,169 @@
+**Report Summary**
+- **Accountable ownership:** `Commerce Core` is the clear service owner for `order-management` behavior; `Data Platform` is a critical shared operator for the primary database, and `SRE` should coordinate incidents rather than own service accountability.
+- **Consumers:** `checkout-api` is the only clearly critical synchronous consumer; `warehouse-fulfillment` and `weekly-reporting` are downstream asynchronous consumers inferred from the inventory and service purpose.
+- **Escalation model:** Current `SRE-first` routing is an accountability smell for a checkout-critical service; the better model is `Commerce Core` primary on-call, `SRE` incident coordination, and `Data Platform` parallel escalation whenever database health, backup, failover, or schema/platform issues are suspected.
+- **Minimum trust commitments:** To make order creation trustworthy, the contract should require durable commit before success, retry-safe create semantics, explicit handling of unknown outcomes, and post-commit downstream event emission.
+- **Confidence:** High on team-level ownership, criticality, and the need for clearer escalation; medium on async consumer details and exact API semantics; low/unknown on named owners, paging timings, numeric SLOs, idempotency mechanism, and DR targets.
+
+**`service-contract.yaml` draft**
+```yaml
+service:
+  name: order-management
+  status: draft
+  contract_type: service-contract
+  scope: authoritative order record, order status, and downstream fulfillment events
+  source_basis:
+    - .claude/examples/ecommerce-modernized/system-overview.md
+    - .claude/examples/ecommerce-modernized/service-inventory.md
+    - .claude/examples/ecommerce-modernized/operations-and-incidents.md
+    - .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+business_context:
+  customer_journey: checkout
+  criticality: customer-critical
+  rationale: order creation is in the synchronous checkout path and gates customer order confirmation
+  confidence: high
+
+ownership:
+  accountable_team: Commerce Core
+  accountable_scope:
+    - order-management application behavior
+    - order creation contract and correctness
+    - order status lifecycle
+    - downstream fulfillment event correctness
+  supporting_teams:
+    - team: Data Platform
+      responsibilities:
+        - primary database administration
+        - backup procedures
+        - failover support
+        - database/platform change coordination
+    - team: SRE
+      responsibilities:
+        - incident coordination
+        - observability support
+        - operational response support
+  named_service_owner: TBD
+  named_backup_owner: TBD
+  current_risk: on-call escalation often lands with SRE first, which obscures Commerce Core accountability
+  confidence: high
+
+consumers:
+  synchronous:
+    - service: checkout-api
+      business_need: submit final order after checkout validation and payment authorization
+      criticality: critical
+      contract_need: definitive create response or explicit retry-safe unknown outcome
+      confidence: high
+  asynchronous:
+    - service: warehouse-fulfillment
+      business_need: consume downstream fulfillment events after order creation
+      criticality: high
+      confidence: medium
+    - service: weekly-reporting
+      business_need: consume order data asynchronously for finance and operational reporting
+      criticality: medium
+      confidence: high
+  unknowns:
+    - no direct evidence of customer-support, finance, or admin tools reading order-management directly
+
+dependencies:
+  critical:
+    - dependency: primary relational order database
+      operated_by: Data Platform
+      note: single primary database with replicas used mainly for reads and reporting
+  supporting:
+    - dependency: observability and incident tooling
+      operated_by: SRE
+  confidence: high
+
+service_tier:
+  proposed_tier: tier-1
+  interpretation: customer-critical checkout dependency
+  current_state: no published service-tier map exists today
+  confidence: medium
+
+escalation_and_oncall:
+  primary_oncall_team: Commerce Core
+  secondary_oncall_team: Commerce Core
+  incident_coordinator: SRE
+  parallel_escalation_rules:
+    - trigger: database unavailability, replication issue, backup/restore concern, failover need, or schema/platform suspicion
+      page_team: Data Platform
+    - trigger: customer-visible checkout degradation or widespread order-create failures/timeouts
+      page_team: SRE
+  routing_expectation:
+    - order-management incidents page Commerce Core first
+    - SRE coordinates cross-team response
+    - Data Platform joins in parallel for database-related signals
+  current_gap: escalation chain is not obvious to new responders and often relies on tribal memory
+  confidence: high
+
+minimum_commitments:
+  draft_status: proposed_minimum_for_trustworthy_order_creation
+  order_creation:
+    - commitment: success response means the authoritative order record is durably committed in the primary database
+      confidence: medium
+    - commitment: successful creation returns a stable order identifier
+      confidence: medium
+    - commitment: create requests are retry-safe and do not create duplicate orders
+      confidence: medium
+    - commitment: timeout or partial-failure cases return an explicit unknown-or-retry-safe result rather than implied success
+      confidence: medium
+    - commitment: downstream fulfillment events are emitted only after durable order commit
+      confidence: medium
+  consumer_protection:
+    - commitment: reporting delays do not block order creation
+      confidence: high
+    - commitment: downstream fulfillment delays do not invalidate an already committed order
+      confidence: medium
+  observability:
+    - commitment: monitor checkout-to-order-create success rate
+      confidence: high
+    - commitment: monitor order-create latency and timeout rate
+      confidence: high
+    - commitment: monitor unknown outcomes and duplicate-prevention events
+      confidence: medium
+    - commitment: alert on customer-visible journey degradation, not only infrastructure faults
+      confidence: high
+  recovery:
+    - commitment: keep restore and failover procedures current and jointly reviewed by Commerce Core and Data Platform
+      confidence: high
+  rationale: these are the smallest commitments that reduce the risk of lost, duplicate, or ambiguous orders after checkout submits a paid order
+
+failure_policy:
+  create_order:
+    database_unavailable: fail closed; do not acknowledge order creation without durable commit
+    ambiguous_outcome: return explicit unknown outcome with retry-safe follow-up path
+    downstream_event_failure: preserve committed order and recover event delivery separately
+  confidence: medium
+
+operational_notes:
+  current_observed_gaps:
+    - no published service-tier map
+    - no live internal SLA dashboard shared between teams
+    - customer-visible journeys are monitored less consistently than infrastructure
+    - DR and failover documentation is uneven
+  confidence: high
+
+unknowns:
+  - named individual service owner and backup owner
+  - current pager rotation and acknowledgement timings
+  - exact order creation API shape
+  - idempotency key or deduplication mechanism
+  - numeric SLOs, SLIs, or error budgets
+  - event transport and delivery guarantees to warehouse-fulfillment
+  - RTO/RPO targets for order data
+```
+
+**Best `.architecture` artifacts to save**
+- **Highest value:** `.architecture/service-contracts/order-management/service-contract.yaml`
+- **Next best:** `.architecture/operations/checkout-order-creation-escalation.md`
+- **Next best:** `.architecture/risk/checkout-order-creation-risk-matrix.md`
+- **Optional fourth:** `.architecture/journeys/checkout-critical-path.md`
+
+**Why these artifacts**
+- **Service contract:** Makes ownership, consumers, and minimum commitments durable and reviewable.
+- **Escalation artifact:** Fixes the current `SRE-first` ambiguity with an explicit paging and handoff model.
+- **Risk matrix:** Consolidates the scattered risks already called out across incidents and architecture notes.
+- **Journey artifact:** Anchors monitoring and reliability decisions to the business-critical checkout path.

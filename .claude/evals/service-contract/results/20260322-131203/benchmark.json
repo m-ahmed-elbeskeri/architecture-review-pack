@@ -1,0 +1,328 @@
+{
+  "date": "2026-03-22T13:12:03.728595",
+  "runtime": "codex",
+  "model": "gpt-5.4",
+  "skill": "service-contract",
+  "results": [
+    {
+      "eval_id": "contract-broad-01",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 255.919,
+          "total_tokens": 26136,
+          "input_tokens": 10406,
+          "output_tokens": 15730
+        },
+        "grading": {
+          "passed": 9,
+          "total": 9,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": true,
+              "evidence": "dashboard"
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract-matrix.md"
+            },
+            {
+              "name": "names_saved_report",
+              "passed": true,
+              "evidence": ".architecture/service-contract-report.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 152.724,
+          "total_tokens": 15895,
+          "input_tokens": 7049,
+          "output_tokens": 8846
+        },
+        "grading": {
+          "passed": 7,
+          "total": 9,
+          "pass_rate": 0.7778,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": true,
+              "evidence": "dashboard"
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_saved_report",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "contract-order-management-01",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, return a project-ready service-contract.yaml draft plus a concise report summary, and recommend the best .architecture artifacts to save.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 125.902,
+          "total_tokens": 19490,
+          "input_tokens": 10862,
+          "output_tokens": 8628
+        },
+        "grading": {
+          "passed": 15,
+          "total": 15,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "low-confidence"
+            },
+            {
+              "name": "contains_yaml_fence",
+              "passed": true,
+              "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": true,
+              "evidence": "metadata:\n"
+            },
+            {
+              "name": "uses_spec_section",
+              "passed": true,
+              "evidence": "spec:\n"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": true,
+              "evidence": "unknowns:"
+            },
+            {
+              "name": "names_primary_yaml_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract.yaml"
+            },
+            {
+              "name": "names_report_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract-report.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 110.597,
+          "total_tokens": 14194,
+          "input_tokens": 7048,
+          "output_tokens": 7146
+        },
+        "grading": {
+          "passed": 13,
+          "total": 15,
+          "pass_rate": 0.8667,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "confidence"
+            },
+            {
+              "name": "contains_yaml_fence",
+              "passed": true,
+              "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": true,
+              "evidence": "metadata:\n"
+            },
+            {
+              "name": "uses_spec_section",
+              "passed": true,
+              "evidence": "spec:\n"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_primary_yaml_artifact",
+              "passed": true,
+              "evidence": "service-contract.yaml"
+            },
+            {
+              "name": "names_report_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "with_skill": {
+      "avg_pass_rate": 1.0,
+      "avg_total_tokens": 22813.0,
+      "avg_elapsed_seconds": 190.911
+    },
+    "baseline": {
+      "avg_pass_rate": 0.822,
+      "avg_total_tokens": 15044.5,
+      "avg_elapsed_seconds": 131.66
+    }
+  }
+}

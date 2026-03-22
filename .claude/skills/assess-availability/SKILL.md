@@ -26,12 +26,21 @@ Relevant specialist subagents already exist in `.claude/agents/`:
 Default saved artifact:
 - `.architecture/availability-assessment.md`
 
+Service contracts are helpful but not required.
+If critical services do not yet have explicit contracts, continue the availability review and call that out early as an improvement that would sharpen ownership, commitments, and recovery confidence.
+
+Before the main review begins, say this plainly to the user in your own words:
+- service contracts are recommended for customer-critical services because they make ownership, commitments, and escalation clearer
+- they are not required for an availability review
+- the assessment will continue either way and will flag missing contracts where relevant
+
 Default output shape:
 1. Availability snapshot
 2. Evidence, inferences, and important unknowns
 3. Highest-risk findings
-4. Recommended improvements by now / next / later
-5. Saved artifact path
+4. Contract and ownership gaps that should be formalized
+5. Recommended improvements by now / next / later
+6. Saved artifact path
 </context>
 
 <process>

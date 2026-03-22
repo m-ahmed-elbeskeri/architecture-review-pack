@@ -26,7 +26,17 @@ def load_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def build_with_skill_prompt(skill_md: str, workflow_xml: str, ownership_ref: str, sla_ref: str, task_prompt: str, docs: list[tuple[str, str]]) -> str:
+def build_with_skill_prompt(
+    skill_md: str,
+    workflow_xml: str,
+    ownership_ref: str,
+    sla_ref: str,
+    yaml_template: str | None,
+    report_template: str | None,
+    matrix_template: str | None,
+    task_prompt: str,
+    docs: list[tuple[str, str]],
+) -> str:
     parts = [
         "You are being benchmarked in Codex.",
         "Apply the following local skill bundle to the task exactly as instructions, but do not write files and do not read any files outside the materials provided inline.",
@@ -46,6 +56,30 @@ def build_with_skill_prompt(skill_md: str, workflow_xml: str, ownership_ref: str
         task_prompt,
         "Input documents:",
     ]
+    if yaml_template:
+        parts.extend(
+            [
+                "<TEMPLATE_SERVICE_CONTRACT_YAML>",
+                yaml_template,
+                "</TEMPLATE_SERVICE_CONTRACT_YAML>",
+            ]
+        )
+    if report_template:
+        parts.extend(
+            [
+                "<TEMPLATE_SERVICE_CONTRACT_REPORT>",
+                report_template,
+                "</TEMPLATE_SERVICE_CONTRACT_REPORT>",
+            ]
+        )
+    if matrix_template:
+        parts.extend(
+            [
+                "<TEMPLATE_SERVICE_CONTRACT_MATRIX>",
+                matrix_template,
+                "</TEMPLATE_SERVICE_CONTRACT_MATRIX>",
+            ]
+        )
     for rel_path, content in docs:
         parts.extend([f"### {rel_path}", content])
     parts.extend(
@@ -202,6 +236,9 @@ def main() -> int:
     workflow_xml = load_text(skill_dir / "references" / "workflow.xml")
     ownership_ref = load_text(skill_dir / "references" / "service-ownership-stosa.md")
     sla_ref = load_text(skill_dir / "references" / "service-level-agreements.md")
+    yaml_template = load_text(repo_root / ".claude" / "templates" / "service-contract.yaml")
+    report_template = load_text(repo_root / ".claude" / "templates" / "service-contract-report.md")
+    matrix_template = load_text(repo_root / ".claude" / "templates" / "service-contract-matrix.md")
 
     summary: dict[str, Any] = {
         "date": datetime.now().isoformat(),
@@ -222,7 +259,22 @@ def main() -> int:
         for rel in eval_item["inputs"]:
             docs.append((rel, load_text(repo_root / rel)))
 
-        with_prompt = build_with_skill_prompt(skill_md, workflow_xml, ownership_ref, sla_ref, eval_item["prompt"], docs)
+        artifact_mode = eval_item.get("artifact_mode", "yaml_report")
+        selected_yaml_template = yaml_template if artifact_mode == "yaml_report" else None
+        selected_matrix_template = matrix_template if artifact_mode == "matrix_report" else None
+        selected_report_template = report_template
+
+        with_prompt = build_with_skill_prompt(
+            skill_md,
+            workflow_xml,
+            ownership_ref,
+            sla_ref,
+            selected_yaml_template,
+            selected_report_template,
+            selected_matrix_template,
+            eval_item["prompt"],
+            docs,
+        )
         baseline_prompt = build_baseline_prompt(eval_item["prompt"], docs)
 
         save_text(with_dir / "prompt.txt", with_prompt)

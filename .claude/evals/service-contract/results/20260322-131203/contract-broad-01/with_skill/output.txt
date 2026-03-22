@@ -1,0 +1,98 @@
+**Service Contract Matrix**
+- **Scope note:** This is the right primary artifact for this review because the scope spans multiple customer-critical services. `Key commitments` below are proposed starter internal commitments inferred from the provided materials, not current published SLAs.
+
+| Service | Contract YAML | Report | Accountable owner | Primary consumers | Tier | On-call clear | Key commitments | Dashboard ready | Biggest contract gap | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `storefront-web` | Defer until per-service follow-up | This review | Commerce Experience | End customers using web browse, PDP, cart, account pages | Tier 0 (inferred) | Partial | PDP/cart render success `>=99.9%` in business hours; optional deps never block render; dependency timeout budgets prevent hangs | No | Fail-soft rules are not enforced; missing pricing can hard-fail PDP | Incomplete, medium confidence |
+| `checkout-api` | First single-service YAML candidate | This review | Commerce Core | `storefront-web` | Tier 0 (inferred) | Partial | Checkout completes or explicitly fails within `2.0s p95`; availability `99.95%`; no duplicate order on retry after payment auth | No | No degraded mode if `pricing-shipping-service` is unavailable; no documented dependency budgets | Incomplete, medium confidence |
+| `pricing-shipping-service` | Follow-on | This review | Commerce Core | `storefront-web`, `checkout-api` | Tier 0 (inferred) | Partial | Quote response `p95 < 200ms`; availability `99.95%`; backward-compatible changes; cached or last-known-good price path for PDP | No | Schema-change coordination risk and no safe degraded mode | Incomplete, medium confidence |
+| `identity-service` | Follow-on | This review | Platform Identity | `storefront-web`, `checkout-api` | Tier 0 (inferred) | Partial | Session/token checks `p95 < 150ms`; availability `99.95%`; caller timeout budget `<=300ms` | No | Shared platform deployment risk can directly break checkout; no local cache or graceful timeout strategy | Incomplete, medium confidence |
+| `permission-service` | Follow-on | This review | Platform Identity | `storefront-web` account paths, `checkout-api` | Tier 0 (inferred for checkout dependency) | Partial | Authz checks `p95 < 100ms`; availability `99.95%`; policy/version changes explicit and reviewable | No | Fail-open versus fail-closed behavior is not explicit by path | Incomplete, medium-low confidence |
+| `catalog-api` | High-priority follow-on | This review | Commerce Core accountable owner inferred; Data Platform required support partner | `storefront-web`, `pricing-shipping-service` | Tier 0 (inferred) | No | Product/category reads `p95 < 150ms`; availability `99.9%`; schema/storage changes use compatibility window and rollback plan | No | API and storage ownership are split, making the contract structurally weak | Structurally weak, low confidence |
+| `order-management` | High-priority follow-on | This review | Commerce Core accountable owner inferred; Data Platform and SRE support partners | `checkout-api`, `warehouse-fulfillment`, `weekly-reporting` | Tier 0 (inferred) | No | Durable order create ack `p95 < 300ms` after payment auth; availability `99.95%`; fulfillment/status events emitted within `1 min` | No | Escalation lands with SRE first and DB/admin ownership is blurred | Incomplete with ownership/support risk, low confidence |
+| `image-service` | Follow-on | This review | Commerce Experience | `storefront-web` | Tier 1 (inferred) | Partial | Image fetch `p95 < 200ms`; availability `99.9%`; placeholder/CDN fallback prevents page failure | No | Single VM with attached disk and no CDN or redundancy | Incomplete, medium confidence |
+
+**Service Contract Report**
+- **Service or path:** Customer-critical browse and checkout services for the ecommerce-modernized example
+- **Review date:** `2026-03-22`
+- **Reviewer:** Codex
+- **Intended artifact pair:** `.architecture/service-contract-matrix.md`, `.architecture/service-contract-report.md`
+
+- **Status:** Incomplete overall; `catalog-api` is structurally weak, and `order-management` is low-confidence because ownership and support are not operationally crisp
+- **Confidence:** Medium on service owners and consumers; low on on-call, escalation, and measurable commitments because those are not published
+- **Primary promise:** Customers can browse products and complete checkout with reliable order creation, while optional capabilities degrade without blocking the journey
+- **Accountable owner:** Per service in the matrix; there is no direct evidence of a single accountable owner for the end-to-end checkout journey
+- **Support partners:** `SRE` for incident coordination and observability, `Data Platform` for shared data/storage operations, and upstream platform teams for identity/permission dependencies
+
+**Evidence Versus Inference**
+- **Direct evidence:**
+  - `checkout` is the most business-critical customer-visible path
+  - Browsing should feel continuously available during business hours
+  - `recommendations-api` is important but should not be fully blocking when degraded
+  - Team ownership is explicit for most services in the inventory
+  - `checkout-api` synchronously waits on `identity-service`, `permission-service`, `pricing-shipping-service`, `payment-gateway`, and `order-management`
+  - There is no degraded checkout mode if `pricing-shipping-service` is unavailable
+  - A slow `identity-service` frequently causes user-visible checkout timeouts
+  - Missing price can fail the whole product-detail page
+  - `image-service` runs on a single VM with attached disk and had a 47-minute outage
+  - There is no published service-tier map and no live internal SLA dashboard shared between teams
+  - `catalog-api` and `order-management` rely on databases operated partly outside the owning application teams
+  - `order-management` on-call escalation often lands with `SRE` first
+- **Inference:**
+  - `Tier 0` should include `storefront-web`, `checkout-api`, `pricing-shipping-service`, `identity-service`, `permission-service`, `catalog-api`, and `order-management`
+  - `Tier 1` should include `image-service`; it is highly conversion-sensitive but should not block checkout
+  - Commerce Core should be the accountable owner for `catalog-api` and `order-management`, with `Data Platform` as a support partner rather than a co-owner
+  - Owning teams should be primary responders, with `SRE` as incident coordinator for `Tier 0` incidents
+  - The commitments in the matrix are proposed starter contracts, not existing measured SLAs
+- **Unknowns to confirm:**
+  - Who has final authority over schema changes, rollback, and incident decisions for `catalog-api`
+  - Whether Commerce Core is explicitly accountable for `order-management` data durability, backup recovery, and after-hours incidents
+  - Which team is primary pager for each `Tier 0` service today
+  - What current dashboards, alerts, and percentile measurements exist for each blocking dependency
+  - What fail-open or cached-decision behavior is acceptable for `permission-service`
+  - What the current external commitment and escalation path is for `payment-gateway`
+  - What availability targets apply during seasonal launches versus normal business hours
+
+**Contract Parties**
+- **Primary consumers:**
+  - End customers consume `storefront-web`
+  - `storefront-web` consumes `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `image-service`, and optionally `recommendations-api`
+  - `checkout-api` consumes `identity-service`, `permission-service`, `pricing-shipping-service`, `payment-gateway`, and `order-management`
+- **Secondary consumers:**
+  - `pricing-shipping-service` consumes `catalog-api`
+  - `warehouse-fulfillment` and `weekly-reporting` consume `order-management` asynchronously
+- **Customer-visible journeys:**
+  - Browse category pages and PDPs
+  - Add items to cart
+  - Complete card checkout
+  - Receive order confirmation and shipment updates
+- **Criticality assumption:**
+  - `Tier 0`: failure or sustained latency directly blocks checkout or materially breaks browse/PDP during business hours
+  - `Tier 1`: failure materially hurts conversion or UX but should degrade gracefully without blocking the core transaction
+- **On-call and escalation model:** Proposed starter model is owning team as primary on-call, `SRE` as incident commander/secondary for all `Tier 0` incidents, and `Data Platform` as secondary for `catalog-api` and `order-management` storage issues; this is inference, not direct evidence
+
+**Contract Gaps And Operating Risks**
+- **Ownership gap:** `catalog-api` has split API versus storage responsibility, and `order-management` still depends on DB/admin work outside clear app-team control
+- **Commitment gap:** Blocking synchronous dependencies have no published latency, availability, compatibility, or degradation commitments
+- **Observability gap:** Teams see infrastructure breakage more easily than end-user journey degradation, and there is no shared SLA dashboard
+- **Escalation/support gap:** `SRE` and tribal-memory coordination obscure first-responder expectations, especially for `order-management`
+- **Architecture-risk gap:** `storefront-web` does not isolate optional from mandatory dependencies well enough, and `image-service` still has a single-host failure mode
+
+**Recommended Updates**
+- **Now:**
+  1. Publish this matrix with one accountable owner, one primary on-call, one secondary support partner, and one escalation trigger for every `Tier 0` service
+  2. Define and dashboard the starter commitments for `checkout-api`, `pricing-shipping-service`, `identity-service`, `catalog-api`, and `order-management`
+  3. Make `recommendations-api` truly non-blocking and add explicit timeout/fallback behavior for pricing and identity dependencies
+- **Next:**
+  1. Formalize the schema-change and rollback contract between Commerce Core and Data Platform for catalog and order databases
+  2. Run a Game Day for `identity-service` latency and `pricing-shipping-service` failure, using checkout and PDP journey SLIs
+  3. Move `image-service` to CDN-backed object storage with placeholder fallback
+- **Track:**
+  1. Assign a named end-to-end checkout journey DRI if leadership wants direct accountability for the customer-critical path across teams
+  2. Delay further checkout decomposition until current service contracts, ownership, and operational boundaries are healthier
+  3. Add follow-on single-service YAML contracts after the matrix stabilizes, starting with `checkout-api`, `catalog-api`, and `order-management`
+
+**Best .architecture Artifacts To Save**
+- **Primary pair:** `.architecture/service-contract-matrix.md` and `.architecture/service-contract-report.md`
+- **Single-service YAML:** Not the primary artifact for this multi-service review; if only one YAML is added immediately, use `.architecture/service-contract.yaml` for `checkout-api`
+- **High-priority follow-ons:** Add individual YAML contracts next for `catalog-api` and `order-management` because they carry the weakest ownership/support boundaries

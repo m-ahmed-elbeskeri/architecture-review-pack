@@ -17,6 +17,11 @@ Load these references for deeper guidance:
 - `./references/service-ownership-stosa.md`
 - `./references/service-level-agreements.md`
 
+When generating project artifacts, also load the shared templates you need:
+- `../../templates/service-contract.yaml`
+- `../../templates/service-contract-report.md`
+- `../../templates/service-contract-matrix.md` for multi-service work
+
 Save or update reusable contract artifacts under `.architecture/` when the result should remain live.
 
 Default output shape:

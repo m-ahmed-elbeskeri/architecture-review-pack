@@ -1,0 +1,763 @@
+You are being benchmarked in Codex.
+
+Apply the following local skill bundle to the task exactly as instructions, but do not write files and do not read any files outside the materials provided inline.
+
+<SKILL_MD>
+
+---
+name: service-contract
+description: Reviewing and defining a service contract that makes ownership, consumers, criticality, on-call/support responsibilities, and internal service commitments explicit. Use when the assistant needs to answer who owns a service, who depends on it, what it promises, how it is operated, and where the contract is weak or missing.
+---
+<objective>
+Define or review the full service contract for a service or customer-critical path.
+
+Use this skill when the real question is not just "who owns this?" or "what SLA should it have?" but "what is the operating contract between this service, its consumers, and its owners?"
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Load these references for deeper guidance:
+- `./references/service-ownership-stosa.md`
+- `./references/service-level-agreements.md`
+
+When generating project artifacts, also load the shared templates you need:
+- `../../templates/service-contract.yaml`
+- `../../templates/service-contract-report.md`
+- `../../templates/service-contract-matrix.md` for multi-service work
+
+Save or update reusable contract artifacts under `.architecture/` when the result should remain live.
+
+Default output shape:
+1. Project-ready `service-contract.yaml` draft in fenced YAML when the scope is one service or one critical path
+2. Narrative contract report summary suitable for `service-contract-report.md`
+3. Owners, consumers, support partners, and criticality assumptions
+4. Contract gaps and operating risks
+5. Unknowns to confirm
+6. Recommended contract updates by now / next / track
+7. Best saved artifact pair
+
+A service contract is not just an SLA. It includes ownership, consumers, support model, escalation path, and the commitments that make the relationship real.
+
+Separate direct evidence from inference when the source material is incomplete. If ownership, support, or commitments have to be inferred, say so plainly and lower confidence instead of implying certainty.
+
+For single-service work, prefer a real contract artifact plus report over prose-only output. For cross-service reviews, prefer `service-contract-matrix.md` plus a report.
+
+When producing `service-contract.yaml`, mirror the project template shape closely:
+- `apiVersion`
+- `kind`
+- `metadata`
+- `spec`
+- `evidence`
+- `unknowns`
+- `actions`
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Prefer one accountable owner, explicit consumers, measurable commitments, and known escalation paths over decorative targets or split responsibility, and ask focused questions when contract-critical context is still unclear.
+</process>
+
+
+</SKILL_MD>
+
+<WORKFLOW_XML>
+
+<purpose>
+Review or define a service contract that makes service ownership and service-to-service expectations explicit.
+
+This workflow is for architect-level work where the useful unit is the contract itself: who owns the service, who consumes it, what customer journeys depend on it, what it promises, and how those promises are operated.
+</purpose>
+
+<core_principle>
+A service contract is only real when ownership and commitments align.
+
+If no one owns the service end to end, or if the commitments are not measurable and supported by operations, then the contract is incomplete no matter how nice the documentation looks.
+</core_principle>
+
+<collaboration_principle>
+Understand the service relationship before writing the contract.
+
+Ask focused questions when missing context about owner, major consumers, customer-visible journeys, service criticality, on-call model, or current monitoring would materially change the contract. If the relationship is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- ownership and operating-model review
+- consumer and journey mapping
+- commitment and observability review
+
+Otherwise keep the work inline and synthesis-first.
+</runtime_compatibility>
+
+<required_reading>
+Read these before defining or critiquing a service contract:
+- `./service-ownership-stosa.md`
+- `./service-level-agreements.md`
+
+When generating saved artifacts, also read:
+- `../../templates/service-contract.yaml`
+- `../../templates/service-contract-report.md`
+- `../../templates/service-contract-matrix.md` when the scope spans multiple services
+</required_reading>
+
+<saved_artifacts>
+When the result should remain live, save under `.architecture/`:
+- `service-contract.yaml` for the primary reusable single-service contract
+- `service-contract-report.md` for the narrative review, confidence, and action plan
+- `service-contract-matrix.md` for cross-service visibility
+
+Use these only when deeper supporting detail is needed:
+- `service-ownership-matrix.md`
+- `internal-sla-matrix.md`
+- `service-sla-dashboard-notes.md`
+</saved_artifacts>
+
+<decision_rules>
+- If a service has no single accountable owner, classify the contract as structurally weak.
+- If the service has consumers but no explicit commitments, classify the contract as incomplete.
+- If commitments exist but are not measured, alerted, or dashboarded, classify the contract as low-confidence.
+- If the available evidence is partial, explicitly separate direct evidence from inference and lower confidence rather than presenting inferred details as settled fact.
+- Prefer one understandable contract that covers owner, consumers, support, and commitments over fragmented ownership and SLA documents that teams have to mentally stitch together.
+- If service tier or criticality assumptions materially affect the contract, state them explicitly.
+</decision_rules>
+
+<anti_patterns>
+- code ownership without deploy, incident, or data accountability
+- "everyone owns it" or "platform owns it" ambiguity
+- decorative SLA lists with no consumer and no monitoring path
+- hidden support teams acting as de facto owners
+- critical services with no explicit escalation or support model
+- contracts that define targets but not who is accountable for meeting them
+- confident-looking contracts that blur evidence and inference
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - service or path in scope
+    - likely owning team
+    - major consumers
+    - customer-visible journeys affected
+    - current commitments, support model, and important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - Who is accountable for API, data, deploys, and incidents?
+    - Which services or teams consume this service most heavily?
+    - What failures or delays actually hurt those consumers?
+    - Who gets paged, who supports, and who escalates today?
+    - Which commitments are already measured and visible on dashboards?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="map_contract_parties">
+    Identify:
+    - accountable owner
+    - support or platform partners
+    - primary consumers
+    - backup or escalation contacts
+  </step>
+
+  <step name="map_operating_model">
+    Verify ownership of:
+    - API and versioning
+    - data and schema
+    - deploys and rollback
+    - monitoring and alerts
+    - incident response and on-call
+    - SLA/SLO outcomes
+  </step>
+
+  <step name="map_consumer_expectations">
+    Identify what consumers actually rely on:
+    - latency
+    - availability
+    - error-rate expectations
+    - service limits
+    - customer-visible journeys protected
+    - criticality or tier assumptions
+  </step>
+
+  <step name="test_reality">
+    Check whether:
+    - the accountable owner can actually fulfill the contract
+    - dependency behavior makes the commitments realistic
+    - measurement, alerting, and dashboards support the commitments
+    - support and escalation model matches the claimed ownership
+  </step>
+
+  <step name="classify_gaps">
+    Classify the main weaknesses as:
+    - ownership gap
+    - consumer ambiguity
+    - commitment gap
+    - observability gap
+    - escalation/support gap
+  </step>
+
+  <step name="classify_confidence">
+    Determine:
+    - contract status: clear, incomplete, or structurally weak
+    - confidence: high, medium, or low
+    - direct evidence vs inferred conclusions
+    - unknowns that should be confirmed before the contract is treated as authoritative
+  </step>
+
+  <step name="shape_artifacts">
+    Decide the right artifact shape:
+    - single service or one critical path -> `service-contract.yaml` plus `service-contract-report.md`
+    - multiple services or portfolio view -> `service-contract-matrix.md` plus `service-contract-report.md`
+  </step>
+
+  <step name="shape_yaml_contract">
+    When producing `service-contract.yaml`, keep it project-ready and close to the shared template:
+    - `apiVersion`
+    - `kind`
+    - `metadata`
+    - `spec`
+    - `evidence`
+    - `unknowns`
+    - `actions`
+    Prefer a stable schema over improvised field names.
+  </step>
+
+  <step name="report">
+    Return:
+    1. project-ready YAML contract draft when the scope is a single service or one critical path
+    2. narrative contract report summary with status, confidence, evidence, and inference
+    3. owners, consumers, support partners, and criticality assumptions
+    4. highest-risk contract gaps and operating risks
+    5. unknowns to confirm
+    6. recommended contract updates by now / next / track
+    7. best saved artifact pair
+  </step>
+</process>
+
+<output_contract>
+The result should help teams coordinate around one service without guessing.
+
+Professional output should make clear:
+- who owns the service
+- who depends on it
+- what it promises
+- how that promise is measured and supported operationally
+- what is known directly versus inferred
+- which assumptions still need confirmation
+- what confidence to place in the current contract
+- what should change first
+- what should be saved into the repo as a machine-readable contract and as a human-readable report
+
+For single-service work, prefer a clean YAML draft that looks like a real project artifact rather than free-form bullets alone.
+</output_contract>
+
+
+</WORKFLOW_XML>
+
+<REFERENCE_SERVICE_OWNERSHIP_STOSA>
+
+# Service Ownership - STOSA
+
+## Contents
+
+- What STOSA is
+- What owning a service means
+- Core teams versus owning teams
+- Practical review questions
+- Key judgment
+
+## What STOSA Is
+
+Single Team Owned Service Architecture means each service in a service-based system has one clear owning team, and that team is accountable for the service end to end.
+
+Core properties:
+
+- Every service has an owner
+- No service has more than one owner
+- Teams may own multiple services
+- APIs and boundaries are documented
+- Data is owned by the service
+- Internal SLAs exist between services
+
+## What Owning A Service Means
+
+Ownership is not just writing code.
+
+The owning team is responsible for:
+
+- API design and versioning
+- Service development and testing
+- Data schema and lifecycle
+- Deployments and rollback
+- Deployment windows and blackout rules
+- Production infrastructure changes needed by the service
+- Production, staging, and preproduction environments
+- SLA definition and monitoring
+- Monitoring setup and review
+- Incident response and on-call
+- Reporting to consumers and management
+
+If the service fails, the owning team is accountable even if a support team contributed to the failure.
+
+## Core Teams Versus Owning Teams
+
+Shared teams may provide:
+
+- Infrastructure
+- Databases
+- Tooling
+- Platform services
+
+But the service team still owns the outcome.
+
+Support teams help deliver capabilities. They do not remove accountability from the service owner.
+
+## Practical Review Questions
+
+For a service:
+
+- Who owns it?
+- Who is on call for it?
+- Who owns its API?
+- Who owns its data and schema?
+- Who decides when and how it deploys?
+- Who monitors its SLAs?
+- Who responds when it breaks?
+
+For an organization:
+
+- Is there a service-to-team registry?
+- Are there services with zero or multiple owners?
+- Are teams responsible for operating what they build?
+- Are support-team dependencies explicit rather than ambiguous?
+
+## Key Judgment
+
+If ownership is unclear, scalability is limited even if the code architecture looks modern.
+
+Modern services require modern organizational accountability. Clear service ownership is part of the architecture, not separate from it.
+
+
+</REFERENCE_SERVICE_OWNERSHIP_STOSA>
+
+<REFERENCE_SERVICE_LEVEL_AGREEMENTS>
+
+# Service-Level Agreements
+
+## Contents
+
+- What SLAs are
+- Internal versus external SLAs
+- Useful SLA types
+- Percentile and conditional SLAs
+- Practical review questions
+
+## What SLAs Are
+
+SLAs express expected performance and reliability. In this pack, they are mainly used for service-to-service commitments and team-to-team trust.
+
+Use them to answer:
+
+- How fast should this service respond?
+- How available should it be?
+- How many errors are acceptable?
+- Under what traffic conditions do those commitments hold?
+
+## Internal Versus External
+
+External SLAs describe commitments to customers.
+
+Internal SLAs describe commitments between teams and services.
+
+The key operational idea is the same: explicit, measurable expectations.
+
+## Useful SLA Types
+
+- Latency
+- Traffic volume
+- Uptime
+- Error rate
+- Operational limits
+
+Choose only the smallest set that covers the critical expectations.
+
+## Percentile SLAs
+
+Percentile SLAs are useful when individual measurements vary a lot, especially latency.
+
+Examples:
+
+- TP90 < 35 ms
+- TP99 < 150 ms
+
+Review:
+
+- Whether the chosen percentile matches customer or consumer pain
+- Whether tail behavior still matters
+- Whether the percentile is monitored continuously
+
+## Conditional SLAs
+
+Some commitments depend on traffic conditions.
+
+Example:
+
+- Latency TP90 < 25 ms when traffic volume < 250k req/sec
+
+Use conditional SLAs only when:
+
+- The condition is explicit
+- The condition is measurable
+- The condition is visible to both teams
+
+## Practical Review Questions
+
+For a service:
+
+- Which commitments matter most to consumers?
+- Can the service actually monitor and alert on them?
+- Are dependency SLAs strong enough to support its promises?
+- Are there too many SLAs to keep them meaningful?
+
+For a system:
+
+- Do teams use SLAs as a shared language for trust and diagnosis?
+- Are dashboards visible to both owners and consumers?
+- Are SLA violations treated as early indicators of problems?
+
+## Key Judgment
+
+Perfect SLA coverage is not the goal.
+
+Clear, useful, monitored commitments are the goal.
+
+Any meaningful shared number is better than none, as long as it helps teams understand trust, diagnose issues, and set realistic expectations.
+
+
+</REFERENCE_SERVICE_LEVEL_AGREEMENTS>
+
+Task:
+
+Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.
+
+Input documents:
+
+<TEMPLATE_SERVICE_CONTRACT_REPORT>
+
+# Service Contract Report
+
+## Scope
+
+- Service or path:
+- Review date:
+- Reviewer:
+- Intended artifact pair:
+  - `.architecture/service-contract.yaml`
+  - `.architecture/service-contract-report.md`
+
+## Executive Summary
+
+- Status:
+- Confidence:
+- Primary promise:
+- Accountable owner:
+- Support partners:
+
+## Evidence Versus Inference
+
+### Direct Evidence
+
+- 
+
+### Inference
+
+- 
+
+### Unknowns To Confirm
+
+- 
+
+## Contract Parties
+
+- Primary consumers:
+- Secondary consumers:
+- Customer-visible journeys:
+- Criticality assumption:
+- On-call and escalation model:
+
+## Contract Gaps And Operating Risks
+
+1. 
+2. 
+3. 
+
+## Recommended Updates
+
+### Now
+
+1. 
+2. 
+
+### Next
+
+1. 
+2. 
+
+### Track
+
+1. 
+2. 
+
+## Saved Artifacts
+
+- YAML contract:
+- Narrative report:
+- Related matrix or supporting artifacts:
+
+
+</TEMPLATE_SERVICE_CONTRACT_REPORT>
+
+<TEMPLATE_SERVICE_CONTRACT_MATRIX>
+
+# Service Contract Matrix
+
+| Service | Contract YAML | Report | Accountable owner | Primary consumers | Tier | On-call clear | Key commitments | Dashboard ready | Biggest contract gap | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+
+</TEMPLATE_SERVICE_CONTRACT_MATRIX>
+
+### .claude/examples/ecommerce-modernized/system-overview.md
+
+# System Overview
+
+## Business Context
+
+Northwind Threads is an online apparel retailer serving the UK, EU, and US. Its business depends heavily on weekday lunch-hour traffic and seasonal product launches.
+
+## Primary User Journeys
+
+1. Browse category pages and open product-detail pages
+2. Add an item to cart
+3. Check out with card payment
+4. Receive order confirmation and shipment updates
+
+## Availability Expectations
+
+- Storefront browsing should feel continuously available to end users during business hours.
+- Checkout is considered the most business-critical customer-visible path.
+- Search and recommendations are important but are not expected to be fully blocking when degraded.
+- Internal reporting and weekly summaries are useful but not customer-critical.
+
+## Known Business Pressures
+
+- Leadership wants higher confidence before the next seasonal launch.
+- Teams have recently split services quickly and are worried they may have created fragile boundaries.
+- The operations lead wants clearer ownership, better risk tracking, and more confidence in recovery plans.
+
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/operations-and-incidents.md
+
+# Operations And Incidents
+
+## Current Operational Posture
+
+- There is no published service-tier map.
+- There is no live internal SLA dashboard shared between teams.
+- The company has templates for recovery and disaster recovery, but they are not consistently filled out.
+- No formal Game Day has been run for this system in the last 12 months.
+- Many operational decisions are made through Slack and tribal memory.
+
+## Recent Incidents
+
+### 2026-01-14: Pricing outage during catalog change
+
+- Trigger: schema change rolled out before all pricing readers were compatible
+- User impact: product-detail pages and checkout totals failed for 19 minutes
+- Observed weakness: the storefront treated missing pricing as fatal instead of degraded
+
+### 2026-02-03: Product images unavailable
+
+- Trigger: `image-service` VM suffered repeated disk read errors
+- User impact: broken product pages and lower conversion for 47 minutes
+- Observed weakness: image delivery had no real redundancy and no CDN fallback
+
+### 2026-02-26: Identity latency spike
+
+- Trigger: `identity-service` latency rose above 800 ms during a shared platform deployment
+- User impact: checkout timeouts and slow account-page loads
+- Observed weakness: customer-critical paths had no useful local cache or graceful timeout strategy
+
+## Known Monitoring Gaps
+
+- teams monitor infrastructure health more consistently than customer-visible user journeys
+- percentiles are discussed, but few explicit commitments are written down
+- the company can usually tell when a service is broken, but not always when the end-user journey is degraded
+
+## Recovery Confidence
+
+- database backups exist, but failover steps are documented unevenly
+- incident commanders know the key people, but the escalation chain is not always obvious to new responders
+- management wants a simple risk matrix because current risks are scattered across tickets and incident postmortems
+
+
+### .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+# Architecture Decisions
+
+## Current Decisions
+
+1. The company split pricing, recommendations, and image delivery out of the monolith quickly to improve team autonomy.
+2. `catalog-api` and `order-management` still rely on databases operated partly outside the owning application teams.
+3. Product images remain on a single VM because the migration to CDN-backed object storage was postponed twice.
+4. Order data is stored on a single primary relational database with replicas used mainly for reads and reporting.
+
+## Debt And Open Questions
+
+### Boundary quality
+
+- Some leaders want to split checkout further, but engineers are not convinced the current boundaries are healthy yet.
+- Recommendations may not deserve the same operational treatment as pricing, but the code paths are not clearly separated in the storefront rendering flow.
+
+### Data ownership
+
+- Commerce Core owns order-management behavior, but Data Platform administers the underlying database platform and some backup procedures.
+- Catalog data changes flow through multiple teams, creating coordination risk during schema changes.
+
+### Risk reduction candidates
+
+- Add cached or last-known-good pricing for product-detail pages
+- move product images to CDN-backed object storage
+- publish service tiers and service contracts for customer-visible paths
+- create one living risk matrix for the team that owns the storefront and checkout journey
+- run a Game Day around identity-service latency or pricing-shipping failure
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not use tools unless absolutely necessary.
+
+- Return only the final review.

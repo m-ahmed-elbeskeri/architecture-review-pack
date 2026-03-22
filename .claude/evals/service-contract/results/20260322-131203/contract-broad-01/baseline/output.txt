@@ -1,0 +1,48 @@
+**Scope**
+- **Included:** `storefront-web`, `checkout-api`, `pricing-shipping-service`, `identity-service`, `order-management`, `catalog-api`, `permission-service`, and `image-service`.
+- **Excluded:** `recommendations-api`, `weekly-reporting`, and `warehouse-fulfillment` from the critical contract set, because the supplied material says recommendations should not block, reporting is not customer-critical, and fulfillment is not usually directly customer-visible during a brief outage.
+
+**Direct Evidence**
+- **Business priority:** checkout is the most business-critical customer-visible path; storefront browsing should feel continuously available during business hours.
+- **Dependency reality:** product-detail and checkout both rely on long synchronous chains, with pricing and identity already shown to break customer journeys.
+- **Operational gaps:** there is no published service-tier map, no shared live SLA dashboard, uneven recovery documentation, and escalations rely too much on tribal memory.
+- **Ownership facts:** service/team ownership is defined in the inventory, but `catalog-api` and `order-management` both have split application-vs-database responsibilities, and `order-management` often reaches `SRE` first during incidents.
+- **Failure evidence:** pricing failure broke both product pages and checkout, image failure hurt conversion for 47 minutes, and identity latency caused checkout timeouts.
+- **Architecture debt:** images remain on a single VM, order data sits on a single primary relational database, and leaders explicitly asked for service tiers and service contracts.
+
+**Inferred Contract Model**
+- **Accountability rule:** one application team is the accountable owner for each service; `Data Platform` and `SRE` are support owners, not co-equal product owners.
+- **Support model:** owning team is primary responder; `SRE` coordinates all customer-visible production incidents; `Data Platform` joins incidents involving shared databases; dependency owners are paged directly for hot-path failures.
+- **Sev-1 definition:** checkout unavailable, order creation failing, or identity/pricing latency causing material checkout timeouts.
+- **Sev-2 definition:** browsing or product-detail materially degraded while checkout still works, including image failures and catalog degradation.
+- **Sev-3 definition:** non-blocking issues such as recommendations degradation or internal reporting failures.
+- **Minimum contract shape:** owner, consumers, tier/criticality, support path, degradation rules, change-safety rules, journey monitoring, and recovery/runbook commitment.
+
+**Proposed Service Contracts**
+- **`storefront-web`:** accountable owner `Commerce Experience`; primary consumers end customers browsing, cart, and checkout entry; Tier 0 for browse availability and checkout initiation; support `Commerce Experience` primary with `SRE` coordinating cross-team incidents; commitments: monitor category/PDP/cart journeys, never let `recommendations-api` block render, use degraded UI for missing images or pricing instead of full-page failure, and keep launch-day support coverage explicit.
+- **`checkout-api`:** accountable owner `Commerce Core`; primary consumers `storefront-web` and purchasing customers; Tier 0 and highest business criticality; support `Commerce Core` primary with `SRE` coordination and direct escalation to `Platform Identity`, `pricing-shipping-service`, `payment-gateway`, and `order-management`; commitments: monitor checkout success and latency as a journey, set explicit timeout budgets for every synchronous dependency, prevent duplicate or partial orders, and maintain rollback/manual recovery steps.
+- **`pricing-shipping-service`:** accountable owner `Commerce Core`; primary consumers `storefront-web` and `checkout-api`; Tier 0 for checkout totals and shipping estimates, Tier 1 for PDP pricing display; support `Commerce Core` primary, `SRE` coordinating, `Data Platform` joining schema/catalog-related incidents; commitments: backward-compatible pricing changes, alerts on price/estimate errors and freshness, degraded product-page behavior when pricing is unavailable, and no checkout completion if totals cannot be trusted.
+- **`identity-service`:** accountable owner `Platform Identity`; primary consumers `storefront-web`, `checkout-api`, and other company products; Tier 0 for checkout and authenticated customer flows; support `Platform Identity` primary with `SRE` coordinating shared-platform incidents; commitments: protect checkout latency, apply deployment guardrails for shared changes, provide cache or graceful timeout strategy for non-critical lookups, and communicate risky changes ahead of seasonal launches.
+- **`order-management`:** accountable owner `Commerce Core`; primary consumers `checkout-api`, `warehouse-fulfillment`, and `weekly-reporting`; Tier 0 for order confirmation and authoritative order state; support `Commerce Core` primary, `SRE` first responder/coordinator, `Data Platform` mandatory for DB and failover issues; commitments: monitor order creation separately from downstream fulfillment, keep failover/restore steps current for the single-primary database, protect against duplicate or missing orders, and make database escalation ownership explicit.
+- **`catalog-api`:** accountable owner `Commerce Core` with `Data Platform` as storage support owner; primary consumers `storefront-web`, `pricing-shipping-service`, and `weekly-reporting`; Tier 1 directly for browse and indirectly Tier 0 via pricing; support `Commerce Core` primary, `Data Platform` on storage/schema issues, `SRE` when customer-visible; commitments: formal schema-change compatibility process, monitor category/PDP read health and data freshness, validate stock metadata integrity, and keep storage recovery and escalation documented.
+- **`permission-service`:** accountable owner `Platform Identity`; primary consumers `storefront-web` and `checkout-api`; Tier 1 overall but Tier 0 when it blocks checkout or account actions; support `Platform Identity` primary with `SRE` for customer-visible incidents; commitments: fail closed for privileged actions, avoid blocking anonymous browse unless explicitly required, monitor authz latency/errors, and document feature-access fallbacks.
+- **`image-service`:** accountable owner `Commerce Experience`; primary consumers `storefront-web` and browsing customers; Tier 1 high-conversion dependency, not a checkout blocker; support `Commerce Experience` primary with `SRE` coordinating infrastructure incidents; commitments: placeholders/fallback behavior instead of broken pages, monitor broken-image rate, keep VM recovery steps current until migration, and track CDN/object-storage migration as an owned risk-reduction item.
+
+**Unknowns To Confirm**
+- **Browse auth dependency:** whether anonymous browsing truly needs `identity-service` and `permission-service` on the hot path.
+- **Numeric objectives:** target availability and latency budgets for checkout, PDP render, identity validation, and pricing calls.
+- **Coverage window:** whether Tier 0 support is 24x7 or business-hours plus launch-window enhanced staffing.
+- **Third-party ownership:** named owner, support path, and contractual escalation route for `payment-gateway`.
+- **Schema governance:** who has final approval for changes spanning `catalog-api`, pricing readers, and `Data Platform` storage.
+- **Database recovery:** tested RTO/RPO and failover confidence for the single-primary order database.
+- **Image migration:** decision owner and target date for moving `image-service` to CDN-backed object storage.
+
+**Best `.architecture` Artifacts**
+- **`service-tier-map.md`:** one-page Tier 0/Tier 1/Tier 2 view tied to customer journeys.
+- **`service-contracts/<service>.md`:** one contract file per critical service using the fields above.
+- **`customer-journey-dependency-matrix.md`:** browse, PDP, cart, checkout, confirmation, and shipment-update dependency chains with degradation expectations.
+- **`escalation-and-support-model.md`:** owner, support owner, incident commander role, paging order, and severity definitions.
+- **`journey-slos-and-alerts.md`:** internal SLOs, latency/error indicators, and alert routing by journey.
+- **`risk-matrix.md`:** consolidated current risks, owners, mitigations, and review dates.
+- **`recovery-readiness.md`:** runbook index, failover readiness, backup assumptions, and Game Day status.
+- **`adr/critical-service-contracts.md`:** decision record for why these services are tiered and contracted this way now.

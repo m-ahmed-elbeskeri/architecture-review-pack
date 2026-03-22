@@ -74,6 +74,8 @@ Preferred specialist reviewers already available in `.claude/agents/`:
 <decision_rules>
 - Use `../scripts/availability_math.py` whenever the question involves percentages, budgets, node counts, or failure-domain sizing.
 - If the review spans more than one major dimension, produce or update `.architecture/availability-assessment.md`.
+- Do not require a completed service contract before assessing availability; treat missing contracts as an availability-relevant gap, not a blocker.
+- If customer-critical services lack explicit owners, commitments, or support paths, recommend creating `service-contract` artifacts early in the action list.
 - If a lower-tier or low-value dependency can take down a critical path, flag it prominently.
 - If recovery only works in ideal conditions, classify that as a material availability weakness.
 - If commitments exist but are not monitored, treat that as a trust and operability gap.
@@ -135,10 +137,20 @@ Preferred specialist reviewers already available in `.claude/agents/`:
     - resilience and two-mistakes-high depth
     - service-failure handling
     - service criticality and tiers
-    - service contracts and dependency trust
+    - service contracts and dependency trust when present, or contract gaps when absent
     - risk matrix posture
     - Game Day and recovery-plan rehearsal
     - proactive reduced-risk design posture
+  </step>
+
+  <step name="check_contract_readiness">
+    For customer-critical services, determine whether explicit contracts already exist for:
+    - accountable ownership
+    - primary consumers
+    - measurable commitments
+    - support and escalation model
+
+    If they do not, keep going with the availability assessment and surface that missing contract layer near the top of the findings.
   </step>
 
   <step name="delegate_or_inline">
@@ -151,6 +163,7 @@ Preferred specialist reviewers already available in `.claude/agents/`:
     - what is measured
     - what is assumed
     - what is broken or weak
+    - where missing service contracts are making availability harder to reason about
     - what improvement has the best leverage
     - what still needs confirmation from the user or team
   </step>
@@ -184,8 +197,9 @@ Preferred specialist reviewers already available in `.claude/agents/`:
     Return:
     1. availability snapshot
     2. highest-risk findings
-    3. recommended improvements
-    4. saved artifact path
+    3. contract and ownership gaps worth formalizing
+    4. recommended improvements
+    5. saved artifact path
   </step>
 </process>
 

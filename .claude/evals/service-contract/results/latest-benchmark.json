@@ -1,5 +1,5 @@
 {
-  "date": "2026-03-22T12:50:49.579012",
+  "date": "2026-03-22T13:12:03.728595",
   "runtime": "codex",
   "model": "gpt-5.4",
   "skill": "service-contract",
@@ -9,10 +9,10 @@
       "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.",
       "with_skill": {
         "metrics": {
-          "elapsed_seconds": 105.235,
-          "total_tokens": 16665,
-          "input_tokens": 9909,
-          "output_tokens": 6756
+          "elapsed_seconds": 255.919,
+          "total_tokens": 26136,
+          "input_tokens": 10406,
+          "output_tokens": 15730
         },
         "grading": {
           "passed": 9,
@@ -69,10 +69,10 @@
       },
       "baseline": {
         "metrics": {
-          "elapsed_seconds": 128.654,
-          "total_tokens": 15753,
+          "elapsed_seconds": 152.724,
+          "total_tokens": 15895,
           "input_tokens": 7049,
-          "output_tokens": 8704
+          "output_tokens": 8846
         },
         "grading": {
           "passed": 7,
@@ -107,7 +107,7 @@
             {
               "name": "mentions_monitoring_gap",
               "passed": true,
-              "evidence": "alert"
+              "evidence": "dashboard"
             },
             {
               "name": "mentions_unknowns_or_confidence",
@@ -133,14 +133,14 @@
       "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, return a project-ready service-contract.yaml draft plus a concise report summary, and recommend the best .architecture artifacts to save.",
       "with_skill": {
         "metrics": {
-          "elapsed_seconds": 131.946,
-          "total_tokens": 18992,
-          "input_tokens": 9908,
-          "output_tokens": 9084
+          "elapsed_seconds": 125.902,
+          "total_tokens": 19490,
+          "input_tokens": 10862,
+          "output_tokens": 8628
         },
         "grading": {
-          "passed": 10,
-          "total": 10,
+          "passed": 15,
+          "total": 15,
           "pass_rate": 1.0,
           "checks": [
             {
@@ -176,12 +176,37 @@
             {
               "name": "mentions_confidence_or_unknowns",
               "passed": true,
-              "evidence": "confidence"
+              "evidence": "low-confidence"
             },
             {
-              "name": "contains_yaml_contract",
+              "name": "contains_yaml_fence",
               "passed": true,
               "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": true,
+              "evidence": "metadata:\n"
+            },
+            {
+              "name": "uses_spec_section",
+              "passed": true,
+              "evidence": "spec:\n"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": true,
+              "evidence": "unknowns:"
             },
             {
               "name": "names_primary_yaml_artifact",
@@ -198,15 +223,15 @@
       },
       "baseline": {
         "metrics": {
-          "elapsed_seconds": 70.716,
-          "total_tokens": 12369,
+          "elapsed_seconds": 110.597,
+          "total_tokens": 14194,
           "input_tokens": 7048,
-          "output_tokens": 5321
+          "output_tokens": 7146
         },
         "grading": {
-          "passed": 9,
-          "total": 10,
-          "pass_rate": 0.9,
+          "passed": 13,
+          "total": 15,
+          "pass_rate": 0.8667,
           "checks": [
             {
               "name": "mentions_order_management",
@@ -244,9 +269,34 @@
               "evidence": "confidence"
             },
             {
-              "name": "contains_yaml_contract",
+              "name": "contains_yaml_fence",
               "passed": true,
               "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": true,
+              "evidence": "metadata:\n"
+            },
+            {
+              "name": "uses_spec_section",
+              "passed": true,
+              "evidence": "spec:\n"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": false,
+              "evidence": ""
             },
             {
               "name": "names_primary_yaml_artifact",
@@ -266,13 +316,13 @@
   "aggregate": {
     "with_skill": {
       "avg_pass_rate": 1.0,
-      "avg_total_tokens": 17828.5,
-      "avg_elapsed_seconds": 118.59
+      "avg_total_tokens": 22813.0,
+      "avg_elapsed_seconds": 190.911
     },
     "baseline": {
-      "avg_pass_rate": 0.839,
-      "avg_total_tokens": 14061.0,
-      "avg_elapsed_seconds": 99.685
+      "avg_pass_rate": 0.822,
+      "avg_total_tokens": 15044.5,
+      "avg_elapsed_seconds": 131.66
     }
   }
 }
