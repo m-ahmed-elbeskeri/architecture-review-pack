@@ -20,13 +20,16 @@ Load these references for deeper guidance:
 Save or update reusable contract artifacts under `.architecture/` when the result should remain live.
 
 Default output shape:
-1. Service contract snapshot
-2. Owners, consumers, and criticality assumptions
+1. Service contract snapshot with status, confidence, and primary promise
+2. Owners, consumers, support partners, and criticality assumptions
 3. Contract gaps and operating risks
-4. Recommended contract updates by now / next / track
-5. Best saved contract artifact
+4. Unknowns to confirm
+5. Recommended contract updates by now / next / track
+6. Best saved contract artifact
 
 A service contract is not just an SLA. It includes ownership, consumers, support model, escalation path, and the commitments that make the relationship real.
+
+Separate direct evidence from inference when the source material is incomplete. If ownership, support, or commitments have to be inferred, say so plainly and lower confidence instead of implying certainty.
 </context>
 
 <process>

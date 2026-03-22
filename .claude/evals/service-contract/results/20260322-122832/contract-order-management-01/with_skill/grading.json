@@ -1,0 +1,37 @@
+{
+  "passed": 6,
+  "total": 6,
+  "pass_rate": 1.0,
+  "checks": [
+    {
+      "name": "mentions_order_management",
+      "passed": true,
+      "evidence": "order-management"
+    },
+    {
+      "name": "mentions_ownership_ambiguity",
+      "passed": true,
+      "evidence": "commerce core"
+    },
+    {
+      "name": "mentions_consumers",
+      "passed": true,
+      "evidence": "checkout-api"
+    },
+    {
+      "name": "mentions_commitment_set",
+      "passed": true,
+      "evidence": "latency"
+    },
+    {
+      "name": "mentions_escalation_or_oncall",
+      "passed": true,
+      "evidence": "on-call"
+    },
+    {
+      "name": "mentions_action_sequence",
+      "passed": true,
+      "evidence": "now"
+    }
+  ]
+}

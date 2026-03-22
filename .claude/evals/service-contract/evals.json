@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "contract-broad-01",
-      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit.",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifact to save.",
       "inputs": [
         ".claude/examples/ecommerce-modernized/system-overview.md",
         ".claude/examples/ecommerce-modernized/service-inventory.md",
@@ -35,12 +35,20 @@
         {
           "name": "mentions_monitoring_gap",
           "any": ["dashboard", "alert", "measured", "monitoring"]
+        },
+        {
+          "name": "mentions_unknowns_or_confidence",
+          "any": ["unknowns", "confidence", "inferred", "inference"]
+        },
+        {
+          "name": "names_saved_artifact",
+          "any": [".architecture/service-contract-matrix.md", "service-contract-matrix.md"]
         }
       ]
     },
     {
       "id": "contract-order-management-01",
-      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy.",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, and recommend the best .architecture artifact to save.",
       "inputs": [
         ".claude/examples/ecommerce-modernized/system-overview.md",
         ".claude/examples/ecommerce-modernized/service-inventory.md",
@@ -71,6 +79,14 @@
         {
           "name": "mentions_action_sequence",
           "any": ["now", "next", "track", "first", "priority"]
+        },
+        {
+          "name": "mentions_confidence_or_unknowns",
+          "any": ["low-confidence", "confidence", "unknowns", "incomplete"]
+        },
+        {
+          "name": "names_primary_artifact",
+          "any": [".architecture/service-contract.md", "service-contract.md"]
         }
       ]
     }

@@ -48,6 +48,7 @@ Use these only when deeper supporting detail is needed:
 - If a service has no single accountable owner, classify the contract as structurally weak.
 - If the service has consumers but no explicit commitments, classify the contract as incomplete.
 - If commitments exist but are not measured, alerted, or dashboarded, classify the contract as low-confidence.
+- If the available evidence is partial, explicitly separate direct evidence from inference and lower confidence rather than presenting inferred details as settled fact.
 - Prefer one understandable contract that covers owner, consumers, support, and commitments over fragmented ownership and SLA documents that teams have to mentally stitch together.
 - If service tier or criticality assumptions materially affect the contract, state them explicitly.
 </decision_rules>
@@ -59,6 +60,7 @@ Use these only when deeper supporting detail is needed:
 - hidden support teams acting as de facto owners
 - critical services with no explicit escalation or support model
 - contracts that define targets but not who is accountable for meeting them
+- confident-looking contracts that blur evidence and inference
 </anti_patterns>
 
 <process>
@@ -126,13 +128,22 @@ Use these only when deeper supporting detail is needed:
     - escalation/support gap
   </step>
 
+  <step name="classify_confidence">
+    Determine:
+    - contract status: clear, incomplete, or structurally weak
+    - confidence: high, medium, or low
+    - direct evidence vs inferred conclusions
+    - unknowns that should be confirmed before the contract is treated as authoritative
+  </step>
+
   <step name="report">
     Return:
-    1. service contract snapshot
-    2. owners, consumers, and criticality assumptions
-    3. highest-risk contract gaps
-    4. recommended contract updates by now / next / track
-    5. best saved contract artifact
+    1. service contract snapshot with status, confidence, and primary promise
+    2. owners, consumers, support partners, and criticality assumptions
+    3. highest-risk contract gaps and operating risks
+    4. unknowns to confirm
+    5. recommended contract updates by now / next / track
+    6. best saved contract artifact
   </step>
 </process>
 
@@ -144,6 +155,8 @@ Professional output should make clear:
 - who depends on it
 - what it promises
 - how that promise is measured and supported operationally
+- what is known directly versus inferred
 - which assumptions still need confirmation
+- what confidence to place in the current contract
 - what should change first
 </output_contract>

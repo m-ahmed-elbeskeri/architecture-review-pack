@@ -1,0 +1,35 @@
+**Overall Assessment**
+- **Current contract quality**: `order-management` is business-critical because `checkout-api` calls it synchronously on the checkout path, but the provided materials show no explicit service contract, no published tier, and no clear end-to-end ownership model.
+- **Primary trust risk**: the flow is `payment-gateway -> order-management`; if payment is authorized and order creation is slow, failed, or ambiguous, the customer trust problem is much worse than a normal checkout error.
+- **Main gap**: the service is described as the authoritative order record, yet accountability is split across Commerce Core, Data Platform, and SRE in a way that is operationally convenient but contractually weak.
+
+**Accountable Ownership**
+- **Service owner**: Commerce Core should be the single accountable owner for `order-management` behavior, customer impact, and the service contract for order creation.
+- **Platform dependency**: Data Platform should be explicitly responsible for database platform administration, backup execution, and failover/restore procedures for the order database, but not for product-level service ownership.
+- **Operational support**: SRE should support production operations and incident coordination, but should not be the de facto owner simply because alerts often land there first.
+- **Contract implication**: the contract should name one accountable owner and then list supporting responsibilities, otherwise incidents will continue to rely on tribal memory and Slack routing.
+
+**Consumers**
+- **Critical synchronous consumer**: `checkout-api` is the primary direct consumer and the only clearly customer-critical one for order creation.
+- **Asynchronous consumers**: `warehouse-fulfillment` and `weekly-reporting` depend on order data downstream, but they should not be part of the synchronous success condition for creating an order.
+- **Customer-facing dependency**: because checkout is the most business-critical visible journey, the order-creation contract should be written first for `checkout-api`, not for reporting or fulfillment convenience.
+
+**Escalation And On-Call**
+- **Primary on-call**: Commerce Core should be first accountable responder for `order-management` incidents and degraded order creation.
+- **Secondary escalation**: Data Platform should be the defined secondary path when symptoms indicate primary database, replica, backup, or failover issues.
+- **SRE role**: SRE should remain the incident coordinator / first-triage path if alerts route there, but the handoff to Commerce Core must be explicit and immediate.
+- **What is missing**: the materials say escalation often lands with SRE first and the chain is not obvious to new responders; the contract should therefore document who pages whom, for what class of failure, and who declares customer-impact status.
+
+**Minimal Commitments For Trustworthy Order Creation**
+- **Authoritative success**: a success response from `order-management` must mean the order record has been durably created in the authoritative store, not merely accepted for later processing.
+- **No false success**: if durable creation cannot be confirmed, `order-management` should not return success to `checkout-api`; ambiguous states are more dangerous here than explicit failure.
+- **Safe retry semantics**: the contract should allow `checkout-api` to retry order creation safely without creating duplicate authoritative orders.
+- **Clear dependency boundary**: successful order creation should not require `warehouse-fulfillment` or `weekly-reporting` to be healthy; those are downstream commitments, not prerequisites for accepting an order.
+- **Status visibility**: once created, the order must be queryable as the authoritative record so that later fulfillment and customer communication have a single source of truth.
+- **Operational recoverability**: because order data sits on a single primary relational database and failover documentation is uneven, the contract needs at least an explicit backup/restore and failover ownership statement; otherwise “authoritative” is not operationally credible.
+- **Journey monitoring**: the minimum observable signal should be whether `checkout-api` can create orders after payment authorization; infrastructure-only monitoring is not sufficient for this contract.
+
+**Bottom Line**
+- **Recommended contract stance**: treat `order-management` as a checkout-critical service owned by Commerce Core, supported by Data Platform for the database and SRE for coordination.
+- **Minimum viable contract**: define one accountable owner, name `checkout-api` as the critical consumer, document the primary/secondary escalation path, and commit that “success means durable authoritative order creation, with safe retries and no dependency on downstream reporting or fulfillment health.”
+- **Why this is enough**: that is the smallest contract that meaningfully reduces the current highest-risk scenario: charging a customer without a trustworthy authoritative order record.

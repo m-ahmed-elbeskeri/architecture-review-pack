@@ -1,0 +1,39 @@
+**Service Contract Snapshot**
+- **Scope:** `order-management` order-creation path invoked synchronously by `checkout-api` after payment authorization.
+- **Status:** Contract is `incomplete` and `low-confidence`; a likely single owner exists, but commitments, escalation, and measurement are not explicit.
+- **Accountable owner:** `Commerce Core` should be the end-to-end owner for API behavior, schema decisions, deploy/rollback, incident outcome, SLA/SLO, and consumer communication.
+- **Support partners:** `Data Platform` supports database administration and backups; `SRE` supports observability and major-incident coordination; neither should replace `Commerce Core` accountability.
+- **Primary promise:** A successful create response means the authoritative order record is durably written, assigned an order ID, and retrievable; anything less should return explicit failure or unknown state, not implied success.
+- **Minimal commitments:** Measure and publish create availability, p95/p99 create latency, create error rate, duplicate-order rate by idempotency key, and lag from durable order commit to downstream fulfillment event publication.
+- **On-call model:** `Commerce Core` gets the first page; `Data Platform` is secondary for DB-platform faults; `SRE` coordinates sev or multi-service incidents.
+
+**Owners, Consumers, And Criticality Assumptions**
+- **Direct consumer:** `checkout-api` is the primary consumer and blocks synchronously on order creation.
+- **Indirect consumers:** `warehouse-fulfillment` relies on downstream order events; `weekly-reporting` relies on order data asynchronously.
+- **Customer journeys:** `Check out with card payment` is the most business-critical path, and `Receive order confirmation and shipment updates` depends on correct order creation.
+- **Criticality assumption:** Treat the `order-management` create path as top-tier customer-critical even though no formal service-tier map exists.
+- **Operating ownership assumption:** `Commerce Core` owns API/versioning, order behavior, rollback decisions, and incident response outcome; `Data Platform` owns DB platform operations, not the service outcome.
+- **Unknowns to confirm:** exact on-call roster, formal escalation chain, schema-change approval ownership, and whether duplicate-prevention and payment/order reconciliation already exist.
+
+**Contract Gaps And Operating Risks**
+- **Ownership gap:** Application ownership is clear enough to infer, but DB administration by `Data Platform` and SRE-first escalation create practical ambiguity during failures.
+- **Commitment gap:** No explicit internal contract tells `checkout-api` what it can rely on for successful order creation, retry safety, or downstream event timeliness.
+- **Observability gap:** There is no shared SLA dashboard and no evidence that create latency, duplicate orders, or commit-to-event lag are continuously visible to owners and consumers.
+- **Escalation gap:** New responders may not know whether to engage `Commerce Core`, `SRE`, or `Data Platform` first, which slows recovery on the highest-value path.
+- **Trust risk:** Because payment authorization happens before `order-management`, an ambiguous create failure risks the worst case: payment accepted but order state unclear, or retries creating duplicate orders.
+- **Recovery risk:** Order data sits on a single primary relational database and failover steps are documented unevenly, reducing confidence before peak traffic events.
+
+**Recommended Contract Updates**
+- **Now:** Explicitly name `Commerce Core` as the single accountable owner for `order-management` outcomes, including incidents caused by shared DB or platform dependencies.
+- **Now:** Publish a simple escalation path: `Commerce Core` primary on-call, `Data Platform` secondary for DB health/failover, `SRE` as incident commander for sev or cross-service impact.
+- **Now:** Define the minimum trustworthy-create contract: success only after durable write, idempotent retry semantics, explicit failure/unknown handling, and measured create availability/latency/error commitments.
+- **Now:** Add shared alerts and dashboards for `checkout-api -> order-management` create success rate, p95/p99 latency, error rate, payment-authorized-without-order exceptions, and event publication lag.
+- **Next:** Clarify the DB operating boundary: who approves schema changes, who owns rollback and failover decisions, who runs restore tests, and what maintenance rules apply to a checkout-critical service.
+- **Next:** Run a Game Day for order creation failure after payment authorization and for primary database impairment using the documented escalation chain.
+- **Next:** Create a simple risk matrix linking `order-management` failure modes to checkout revenue loss, confirmation delays, and fulfillment/reporting backlog impact.
+- **Track:** Formalize service tiers so `order-management`, `checkout-api`, `identity-service`, and `pricing-shipping-service` share an aligned top-tier support model.
+- **Track:** Reduce single-primary recovery risk and make failover or restore rehearsal part of the living service contract.
+
+**Best Saved Contract Artifact**
+- **Primary artifact:** `.architecture/service-contract.md` for `order-management`, because the main need is one clear reusable contract covering owner, consumers, support, and measurable commitments.
+- **Companion artifact:** `.architecture/service-contract-matrix.md` later, if the team wants cross-service visibility for the broader checkout path.
