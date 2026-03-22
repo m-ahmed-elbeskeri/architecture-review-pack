@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "contract-broad-01",
-      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifact to save.",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.",
       "inputs": [
         ".claude/examples/ecommerce-modernized/system-overview.md",
         ".claude/examples/ecommerce-modernized/service-inventory.md",
@@ -43,12 +43,16 @@
         {
           "name": "names_saved_artifact",
           "any": [".architecture/service-contract-matrix.md", "service-contract-matrix.md"]
+        },
+        {
+          "name": "names_saved_report",
+          "any": [".architecture/service-contract-report.md", "service-contract-report.md"]
         }
       ]
     },
     {
       "id": "contract-order-management-01",
-      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, and recommend the best .architecture artifact to save.",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, return a project-ready service-contract.yaml draft plus a concise report summary, and recommend the best .architecture artifacts to save.",
       "inputs": [
         ".claude/examples/ecommerce-modernized/system-overview.md",
         ".claude/examples/ecommerce-modernized/service-inventory.md",
@@ -85,8 +89,36 @@
           "any": ["low-confidence", "confidence", "unknowns", "incomplete"]
         },
         {
-          "name": "names_primary_artifact",
-          "any": [".architecture/service-contract.md", "service-contract.md"]
+          "name": "contains_yaml_fence",
+          "any": ["```yaml"]
+        },
+        {
+          "name": "uses_contract_api_version",
+          "any": ["apiVersion: architecture/v1"]
+        },
+        {
+          "name": "uses_contract_kind",
+          "any": ["kind: ServiceContract"]
+        },
+        {
+          "name": "uses_metadata_and_spec",
+          "any": ["metadata:\n", "metadata:\r\n"]
+        },
+        {
+          "name": "uses_spec_section",
+          "any": ["spec:\n", "spec:\r\n"]
+        },
+        {
+          "name": "uses_template_unknowns_or_actions",
+          "any": ["unknowns:", "actions:"]
+        },
+        {
+          "name": "names_primary_yaml_artifact",
+          "any": [".architecture/service-contract.yaml", "service-contract.yaml"]
+        },
+        {
+          "name": "names_report_artifact",
+          "any": [".architecture/service-contract-report.md", "service-contract-report.md"]
         }
       ]
     }

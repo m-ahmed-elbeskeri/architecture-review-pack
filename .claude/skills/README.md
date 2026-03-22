@@ -14,7 +14,7 @@ Use for monolith-versus-services decisions, service boundaries, data ownership b
 Use for dependency DAGs, cascading failures, circuit breakers, retries, graceful degradation, and fail-fast behavior.
 
 ### `service-contract`
-Use for the full operating contract of a service: accountable owner, primary consumers, criticality assumptions, support/on-call model, and the small set of internal commitments that make the service trustworthy.
+Use for the full operating contract of a service: accountable owner, primary consumers, criticality assumptions, support/on-call model, and the small set of internal commitments that make the service trustworthy. The primary project artifacts are a machine-readable `service-contract.yaml` and a companion `service-contract-report.md`.
 
 ### `assess-service-tiers`
 Use for assigning Tier 1/2/3/4 labels, checking dependency criticality, and deciding where graceful degradation is mandatory.

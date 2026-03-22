@@ -55,7 +55,7 @@ Default reusable output:
 Use additional shared templates only when they materially improve reuse:
 - `service-dependency-dag.mmd` for complex dependency topology
 - `dependency-criticality-review.md` for tier-sensitive dependency handling
-- `service-contract.md` for ownership and commitment review
+- `service-contract.yaml` and `service-contract-report.md` for ownership and commitment review
 - `risk-matrix.md` for ongoing risk tracking
 - `game-day-plan.md` for recovery-plan validation work
 - `reduced-risk-review.md` for proactive design hardening

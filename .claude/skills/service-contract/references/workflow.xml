@@ -35,7 +35,8 @@ Read these before defining or critiquing a service contract:
 
 <saved_artifacts>
 When the result should remain live, save under `.architecture/`:
-- `service-contract.md` for the primary reusable contract
+- `service-contract.yaml` for the primary reusable single-service contract
+- `service-contract-report.md` for the narrative review, confidence, and action plan
 - `service-contract-matrix.md` for cross-service visibility
 
 Use these only when deeper supporting detail is needed:
@@ -136,14 +137,33 @@ Use these only when deeper supporting detail is needed:
     - unknowns that should be confirmed before the contract is treated as authoritative
   </step>
 
+  <step name="shape_artifacts">
+    Decide the right artifact shape:
+    - single service or one critical path -> `service-contract.yaml` plus `service-contract-report.md`
+    - multiple services or portfolio view -> `service-contract-matrix.md` plus `service-contract-report.md`
+  </step>
+
+  <step name="shape_yaml_contract">
+    When producing `service-contract.yaml`, keep it project-ready and close to the shared template:
+    - `apiVersion`
+    - `kind`
+    - `metadata`
+    - `spec`
+    - `evidence`
+    - `unknowns`
+    - `actions`
+    Prefer a stable schema over improvised field names.
+  </step>
+
   <step name="report">
     Return:
-    1. service contract snapshot with status, confidence, and primary promise
-    2. owners, consumers, support partners, and criticality assumptions
-    3. highest-risk contract gaps and operating risks
-    4. unknowns to confirm
-    5. recommended contract updates by now / next / track
-    6. best saved contract artifact
+    1. project-ready YAML contract draft when the scope is a single service or one critical path
+    2. narrative contract report summary with status, confidence, evidence, and inference
+    3. owners, consumers, support partners, and criticality assumptions
+    4. highest-risk contract gaps and operating risks
+    5. unknowns to confirm
+    6. recommended contract updates by now / next / track
+    7. best saved artifact pair
   </step>
 </process>
 
@@ -159,4 +179,7 @@ Professional output should make clear:
 - which assumptions still need confirmation
 - what confidence to place in the current contract
 - what should change first
+- what should be saved into the repo as a machine-readable contract and as a human-readable report
+
+For single-service work, prefer a clean YAML draft that looks like a real project artifact rather than free-form bullets alone.
 </output_contract>

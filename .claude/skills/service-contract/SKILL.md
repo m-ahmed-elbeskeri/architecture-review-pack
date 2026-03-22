@@ -20,16 +20,28 @@ Load these references for deeper guidance:
 Save or update reusable contract artifacts under `.architecture/` when the result should remain live.
 
 Default output shape:
-1. Service contract snapshot with status, confidence, and primary promise
-2. Owners, consumers, support partners, and criticality assumptions
-3. Contract gaps and operating risks
-4. Unknowns to confirm
-5. Recommended contract updates by now / next / track
-6. Best saved contract artifact
+1. Project-ready `service-contract.yaml` draft in fenced YAML when the scope is one service or one critical path
+2. Narrative contract report summary suitable for `service-contract-report.md`
+3. Owners, consumers, support partners, and criticality assumptions
+4. Contract gaps and operating risks
+5. Unknowns to confirm
+6. Recommended contract updates by now / next / track
+7. Best saved artifact pair
 
 A service contract is not just an SLA. It includes ownership, consumers, support model, escalation path, and the commitments that make the relationship real.
 
 Separate direct evidence from inference when the source material is incomplete. If ownership, support, or commitments have to be inferred, say so plainly and lower confidence instead of implying certainty.
+
+For single-service work, prefer a real contract artifact plus report over prose-only output. For cross-service reviews, prefer `service-contract-matrix.md` plus a report.
+
+When producing `service-contract.yaml`, mirror the project template shape closely:
+- `apiVersion`
+- `kind`
+- `metadata`
+- `spec`
+- `evidence`
+- `unknowns`
+- `actions`
 </context>
 
 <process>

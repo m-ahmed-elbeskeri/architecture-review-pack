@@ -1,0 +1,37 @@
+**Assessment**
+- **Status:** The implied `order-management` contract is not yet strong enough for trustworthy order creation. It is clearly the authoritative order record and sits on the checkout hot path after payment authorization, but ownership, escalation, and success semantics are still too implicit.
+- **Primary risk:** The most important failure mode is an authorized payment with an unclear order outcome. The current materials do not show enough contract detail to prove that this case is safely handled.
+
+**Ownership**
+- **Accountable owner:** `Commerce Core` should be the single accountable owner for `order-management` behavior, consumer-facing commitments, and service-level decisions.
+- **Supporting owners:** `Data Platform` should own database administration, backups, and DB-level recovery steps; `SRE` should own incident coordination and observability support.
+- **Gap:** The current split—Commerce Core owns code, Data Platform administers the primary DB, and SRE often receives first escalation—creates ambiguous authority during incidents.
+
+**Consumers**
+- **Critical consumer:** `checkout-api` is the key direct consumer for order creation. Its synchronous dependency makes `order-management` part of the most business-critical customer-visible path.
+- **Async consumers:** `warehouse-fulfillment` and `weekly-reporting` are downstream consumers of order state/events and should not be treated as blockers for order creation.
+- **Priority rule:** The contract should explicitly rank `checkout-api` above fulfillment and reporting for latency, availability, and paging decisions.
+
+**Escalation / On-call**
+- **Primary pager:** `Commerce Core` should take the first actionable page for order-creation failures or latency.
+- **Secondary escalation:** `Data Platform` should be paged when the issue is clearly in primary DB health, failover, replication, or backup/recovery.
+- **SRE role:** `SRE` should remain triage/incident-command support, not the default accountable responder for service restoration.
+- **Current weakness:** “Escalation often lands with SRE first” is not a stable operating model; it depends on tribal memory and slows clear ownership.
+
+**Minimal commitments for trustworthy order creation**
+- **Success meaning:** A successful create call means the authoritative order record is durably persisted and an order ID is returned.
+- **Failure meaning:** If durable persistence is not confirmed, the service should fail clearly rather than return an ambiguous success.
+- **Retry safety:** The contract should explicitly support duplicate-safe retries for `checkout-api`; otherwise timeouts can turn into duplicate or missing orders.
+- **Downstream isolation:** Fulfillment events and reporting consumption should occur after the committed order record and must not gate create-order success.
+- **Journey monitoring:** The minimum operational commitment is to monitor create-order success rate and latency from the checkout path, not just infrastructure health.
+- **Honest availability:** Because writes depend on a single primary relational DB and failover confidence is uneven, the contract should promise correctness and clarity first, not seamless write availability it cannot yet prove.
+
+**Confidence and unknowns**
+- **High confidence:** `Commerce Core` is the logical accountable owner; `checkout-api` is the critical consumer; `warehouse-fulfillment` and `weekly-reporting` are async downstream consumers; current escalation is muddled.
+- **Medium confidence:** `Data Platform` should be a storage escalation owner, not a co-owner of order-management behavior.
+- **Unknowns:** No explicit create-order API semantics, idempotency rule, timeout behavior, payment-to-order reconciliation path, event-delivery guarantee, on-call chain, severity thresholds, or write-path SLO/RTO/RPO are documented in the provided materials.
+
+**Best `.architecture` artifact**
+- **Recommendation:** Save a living `service-contract` artifact for `order-management`, not an ADR.
+- **Why:** The gap is not a one-time design decision; it is a missing operational and ownership agreement covering accountable owner, critical consumers, success/failure semantics, dependency assumptions, and escalation.
+- **Best scope:** Keep it tight: owner/RACI, consumer priority, order-create correctness guarantees, primary-DB assumptions, monitoring commitments, and paging/escalation chain. This is the highest-value artifact for making order creation trustworthy before the seasonal launch.

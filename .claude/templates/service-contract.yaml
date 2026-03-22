@@ -1,0 +1,94 @@
+apiVersion: architecture/v1
+kind: ServiceContract
+metadata:
+  name: service-name
+  system: system-name
+  owner: accountable-team
+  status: draft
+  confidence: low
+  lastReviewed: YYYY-MM-DD
+spec:
+  summary:
+    purpose: >-
+      Short description of what the service or path does.
+    primaryPromise: >-
+      What a successful call or successful service behavior actually guarantees.
+    criticality: tier-unknown
+  consumers:
+    primary: []
+    secondary: []
+    customerJourneys: []
+  accountability:
+    accountableTeam: accountable-team
+    supportPartners: []
+    incident:
+      primaryOnCall: accountable-team
+      secondaryEscalations: []
+      incidentCommander: SRE-or-equivalent
+  responsibilities:
+    apiVersioning:
+      accountable: accountable-team
+      supporting: []
+    dataSchema:
+      accountable: accountable-team
+      supporting: []
+    deployRollback:
+      accountable: accountable-team
+      supporting: []
+    monitoringAlerts:
+      accountable: accountable-team
+      supporting: []
+    onCallIncidentResponse:
+      accountable: accountable-team
+      supporting: []
+    serviceCommitments:
+      accountable: accountable-team
+      supporting: []
+  commitments:
+    availability:
+      target: ""
+      window: 30d
+      condition: ""
+      measured: false
+      alerted: false
+    latency:
+      p95: ""
+      p99: ""
+      condition: ""
+      measured: false
+      alerted: false
+    errors:
+      target: ""
+      measured: false
+      alerted: false
+    correctness:
+      successSemantics: >-
+        What success means for consumers.
+      idempotency: >-
+        How retries and duplicate prevention are handled.
+  dependencies:
+    - service: dependency-name
+      reason: Why it matters to this contract.
+      assumedContract: What this service assumes from the dependency.
+      gracefulDegradation: How callers behave if the dependency is slow or down.
+      risk: low
+  observability:
+    dashboards: []
+    alerts: []
+    slis: []
+  risks:
+    - category: ownership-gap
+      severity: high
+      description: >-
+        Short description of the most relevant contract risk.
+  evidence:
+    direct:
+      - Fact directly supported by source material.
+    inferred:
+      - Conclusion inferred from the available evidence.
+  unknowns:
+    - Critical unknown to confirm before this contract is treated as authoritative.
+  actions:
+    now: []
+    next: []
+    track: []

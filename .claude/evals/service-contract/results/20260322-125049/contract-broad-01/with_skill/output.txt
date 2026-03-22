@@ -1,0 +1,78 @@
+**Draft `service-contract-matrix.md`**
+- **Scope:** Most customer-critical services for Northwind Threads, centered on `Checkout` and `Product-detail / Browse` journeys.
+- **Overall status:** `incomplete`
+- **Overall confidence:** `medium-low`
+- **Reason:** Owners are mostly identifiable, but service tiers, measurable commitments, shared dashboards, and escalation paths are not yet explicit.
+
+| Service | Accountable owner | Primary consumers | Criticality assumption | Support / escalation model | Smallest useful internal commitments | Contract status |
+|---|---|---|---|---|---|---|
+| `storefront-web` | `Commerce Experience` | End users; internally depends on `catalog-api`, `pricing-shipping-service`, `image-service`, `identity-service`, `permission-service`, `recommendations-api` | Tier 1 customer-facing front door; business-critical during business hours | Owning team should be first accountable; `SRE` coordinates incidents; dependency escalation to owning teams | Core browse/cart pages stay available during business hours; `recommendations-api` failure must not block render; image failure should degrade with placeholder/fallback rather than page failure; journey-level alerts on browse/cart latency and failure | Incomplete |
+| `checkout-api` | `Commerce Core` | `storefront-web` | Tier 0 / highest business-critical service | `Commerce Core` first accountable; `SRE` incident coordination; escalate to `Platform Identity`, `Commerce Core` dependency owners, and payment partner path as needed | Monthly availability target for checkout path; decisive success/failure response instead of hanging timeouts; TP95 latency target for valid checkout requests; visible timeout/error-rate dashboard; dependency timeout budget and rollback owner defined | Incomplete |
+| `pricing-shipping-service` | `Commerce Core` | `storefront-web`, `checkout-api` | Tier 0 for checkout, Tier 1 for product-detail pages | `Commerce Core` first accountable; escalate to `Data Platform` when catalog/storage data issues contribute | TP95 response target for price/shipping lookups; availability/error-rate target for synchronous checkout use; backward-compatible schema/data rollout contract with `catalog-api`; degraded or last-known-good behavior defined for browse path | Incomplete |
+| `identity-service` | `Platform Identity` | `storefront-web`, `checkout-api`, other company products | Tier 0 dependency for checkout; Tier 1 for account/browse personalization | `Platform Identity` first accountable; `SRE` coordinates cross-product incidents; deployment change communication required because shared service | TP95 latency target for token/session validation; availability/error-rate target for checkout-critical endpoints; deployment notification and rollback expectations for shared-platform changes; consumer timeout/caching strategy agreed | Incomplete |
+| `permission-service` | `Platform Identity` | `storefront-web`, `checkout-api` | Tier 0 for checkout authorization path; Tier 1 for account pages | `Platform Identity` first accountable; `SRE` coordinates if incident spans multiple products | TP95 latency target for synchronous permission checks; availability/error-rate target for checkout-critical checks; explicit consumer fallback policy for non-checkout pages | Incomplete |
+| `catalog-api` | `Commerce Core` | `storefront-web`, `pricing-shipping-service`, reporting consumers | Tier 1 browse-critical; indirectly Tier 0 through pricing dependency | `Commerce Core` should be accountable owner; `Data Platform` is support partner for storage ops; escalate jointly on schema/storage incidents | TP95 response target for product/category lookups; schema/versioning compatibility rules; clear change-management contract for shared catalog DB; error budget visible to `Commerce Experience` and `Commerce Core` | Low-confidence, structurally at risk |
+| `order-management` | `Commerce Core` | `checkout-api`, `warehouse-fulfillment`, `weekly-reporting`, customer status flows | Tier 0 because checkout success depends on durable order creation | `Commerce Core` should be accountable owner; `SRE` often first escalation today; `Data Platform` supports DB administration | Order creation durability before success response; TP95 latency target for create/read status calls used by checkout; DB failover/backup recovery owner and escalation path explicit | Low-confidence, structurally at risk |
+| `image-service` | `Commerce Experience` | `storefront-web` | Tier 1 customer-visible conversion dependency, but not full checkout blocker | `Commerce Experience` first accountable; `SRE` coordinates infra incident; storage/platform support as needed | Image lookup availability target; page render must degrade rather than fail when images are unavailable; redundancy/fallback path required for customer-facing launch periods | Incomplete |
+
+**Narrative Report**
+- **Service relationship:** The customer-critical estate is dominated by two paths: `Browse / Product-detail` and `Checkout`. `Checkout` is explicitly the most business-critical path. `Browse` is expected to feel continuously available and materially affects conversion.
+- **Best current reading:** Most services do have a likely single accountable owner, but the operating contract is weak because ownership is not matched by explicit commitments, dashboards, or clear escalation rules.
+- **Most exposed dependencies:** `identity-service` and `pricing-shipping-service` are the clearest current risk multipliers because recent incidents show they can break checkout or product pages synchronously.
+- **Structural concern:** `catalog-api` and `order-management` depend on databases operated partly outside the owning application team. That does not remove `Commerce Core` accountability, but it does make the contract low-confidence until the support and escalation split is formalized.
+- **Operational reality:** `SRE` is functioning as incident coordinator and sometimes de facto first escalation, but the materials do not show a published pager/escalation chain. That means the support model is real in practice but not yet contractual.
+
+**Direct Evidence**
+- **Owners named:** The service inventory names teams for `storefront-web`, `checkout-api`, `identity-service`, `permission-service`, `pricing-shipping-service`, `image-service`, and notes split responsibilities for `catalog-api` and `order-management`.
+- **Critical journeys named:** The system overview explicitly says checkout is the most business-critical customer-visible path, and browsing should feel continuously available.
+- **Dependency shape known:** Hot paths for `Product-detail page` and `Checkout` are explicitly listed.
+- **Weaknesses observed:** Incidents directly show pricing failures breaking browse and checkout, image delivery lacking redundancy, and identity latency causing checkout timeouts.
+- **Operations gaps explicit:** There is no published service-tier map, no shared internal SLA dashboard, inconsistent recovery docs, and unclear escalation for new responders.
+
+**Inference**
+- **Tiering:** Treating `checkout-api`, `identity-service`, `permission-service`, `pricing-shipping-service`, and `order-management` as Tier 0/Tier 1 is inferred from journey criticality and incident impact, not from an existing tier map.
+- **Accountable owner choice for shared-data services:** Naming `Commerce Core` as accountable owner for `catalog-api` and `order-management` is an inference guided by STOSA and the API/application ownership notes.
+- **On-call model:** Assuming the owning team is first accountable and `SRE` coordinates incidents is inferred from team descriptions and the note that `order-management` escalation often lands with `SRE` first.
+- **Commitment targets:** The proposed latency/availability commitments are draft recommendations, not currently evidenced live SLAs.
+
+**Owners, Consumers, Support Partners, Criticality**
+- **Primary owners:** `Commerce Experience` owns `storefront-web` and `image-service`; `Commerce Core` owns `checkout-api`, `pricing-shipping-service`, and likely should remain accountable for `catalog-api` and `order-management`; `Platform Identity` owns `identity-service` and `permission-service`.
+- **Primary consumers:** `storefront-web` consumes most synchronous customer-path services; `checkout-api` consumes identity, permissions, pricing, payment, and order creation; `weekly-reporting` and `warehouse-fulfillment` are important downstream but not immediate blockers for brief customer-path outages.
+- **Support partners:** `Data Platform` is a support partner for shared DB administration and storage operations; `SRE` is a support and incident-coordination partner, not the accountable service owner.
+- **Criticality assumptions:** `Checkout` is Tier 0. `Browse/Product-detail` is Tier 1. `recommendations-api` is non-blocking and should not share the same operational treatment as pricing. `weekly-reporting` is non-customer-critical.
+
+**Highest-Risk Gaps**
+- **Ownership gap:** `catalog-api` and `order-management` have blurred accountability because DB administration and some operational recovery sit outside the application owner.
+- **Commitment gap:** No explicit internal SLAs/SLOs are published for the services that synchronously gate checkout.
+- **Observability gap:** Teams can detect broken services more easily than degraded customer journeys; there is no shared SLA dashboard.
+- **Escalation gap:** Incident responders rely on tribal memory and Slack instead of a clear escalation chain.
+- **Degradation gap:** `storefront-web` and `checkout-api` do not have enough graceful-degradation behavior for `pricing-shipping-service` and `identity-service`.
+- **Infrastructure gap:** `image-service` remains on a single VM with no CDN fallback.
+
+**Unknowns To Confirm**
+- **Pager ownership:** Which team is actually paged first for each Tier 0 service today.
+- **Escalation chain:** Whether `SRE` is only coordinating, or is expected to perform first-line service recovery for some services.
+- **Authority split:** Who has final authority over schema rollout, rollback, and production changes for the shared DB-backed services.
+- **Existing measurements:** Which latency, error, and availability metrics are already collected and visible per service.
+- **Peak-period objectives:** Whether commitments should be monthly, business-hours weighted, or have seasonal-launch overlays.
+- **Payment dependency treatment:** What part of checkout latency/availability is considered inside vs outside `checkout-api` accountability when the external `payment-gateway` is slow.
+
+**Recommended Contract Updates**
+- **Now:** Publish a Tier 0/Tier 1 service list for `checkout-api`, `pricing-shipping-service`, `identity-service`, `permission-service`, `order-management`, `storefront-web`, `catalog-api`, and `image-service`.
+- **Now:** Name one accountable owner plus pager for `catalog-api` and `order-management`, with `Data Platform` and `SRE` explicitly listed as support partners only.
+- **Now:** Create one shared dashboard for checkout and product-detail journeys with latency, timeout rate, dependency error rate, and order-creation success.
+- **Now:** Write the escalation path for Tier 0 incidents: incident coordinator, first service owner, dependency owner, DB/platform support partner.
+- **Next:** Formalize the smallest useful internal commitments: availability, TP95 latency, error-rate ceiling, and required degraded behavior for each synchronous checkout dependency.
+- **Next:** Add graceful degradation for `recommendations-api`, local caching or timeout protection for `identity-service`, and browse-path fallback for missing pricing where the business permits.
+- **Next:** Run a Game Day for `identity-service` latency and `pricing-shipping-service` failure.
+- **Track:** Move `image-service` to CDN-backed object storage and revisit whether current service boundaries are healthy before further checkout splits.
+
+**Recommended Draft Commitments**
+- **Checkout path baseline:** `checkout-api`, `identity-service`, `permission-service`, `pricing-shipping-service`, and `order-management` should carry explicit monthly availability, TP95 latency, and error-rate commitments, with shared dashboards visible to `Commerce Experience`, `Commerce Core`, `Platform Identity`, and `SRE`.
+- **Browse path baseline:** `storefront-web`, `catalog-api`, and `image-service` should carry explicit availability and TP95 latency commitments for product-detail requests, with degradation rules that keep page rendering alive when optional components fail.
+- **Behavioral commitments:** `recommendations-api` must not block rendering; pricing outages need an explicit browse-path decision; identity slowness must have consumer timeout and cache strategy; order success must imply durable order creation.
+
+**Best `.architecture` Artifacts To Save**
+- **Best pair:** `.architecture/service-contract-matrix.md` and `.architecture/service-contract-report.md`
+- **Why:** The scope is cross-service and customer-path oriented, so a matrix plus narrative report is the clearest professional artifact set.
+- **Follow-on artifact:** After owner/escalation unknowns are confirmed, add per-service `.architecture/service-contract.yaml` files first for `checkout-api` and `storefront-web`, then for shared Tier 0 dependencies.

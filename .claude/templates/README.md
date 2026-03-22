@@ -14,7 +14,8 @@ They are not the live outputs. Live artifacts should be written to repo-root `.a
 - `service-failure-review.md`
 
 ### `service-contract`
-- `service-contract.md`
+- `service-contract.yaml`
+- `service-contract-report.md`
 - `service-contract-matrix.md`
 - `stosa-assessment.md`
 - `service-ownership-matrix.md`

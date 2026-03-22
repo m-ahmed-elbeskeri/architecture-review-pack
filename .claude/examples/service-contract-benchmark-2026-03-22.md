@@ -36,7 +36,7 @@ Criteria are based on the architect-quality bar:
 | Business and operational realism | 4.0 | 5.0 | +1.0 | Ownership, consumers, support, escalation, and commitments are treated as one operating model rather than separate topics. |
 | Prioritization and sequencing | 4.0 | 4.5 | +0.5 | Both models sequence actions, but the merged skill ties those actions directly to contract repair. |
 | Tradeoff clarity | 3.0 | 4.5 | +1.5 | The merged skill is better at showing why a small commitment set is preferable to a broad decorative catalog and why ambiguous support models weaken trust. |
-| Artifact discipline and cohesion | 2.5 | 5.0 | +2.5 | One primary `service-contract.md` artifact is more useful than splitting the primary output across ownership and SLA artifacts. |
+| Artifact discipline and cohesion | 2.5 | 5.0 | +2.5 | One primary service-contract artifact model is more useful than splitting the primary output across ownership and SLA artifacts. |
 
 ## Aggregate View
 

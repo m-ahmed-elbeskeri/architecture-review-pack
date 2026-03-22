@@ -1,0 +1,248 @@
+**Concise Summary**
+- **Accountable owner:** `Commerce Core` should be the explicit accountable owner for `order-management`; the docs already show it owns the service behavior and application code.
+- **Supporting owners:** `Data Platform` is a required supporting owner for the primary order database and backup/failover procedures; `SRE` is a coordination owner for incident routing, but not the service decision-maker.
+- **Critical consumer:** `checkout-api` is the only clearly documented synchronous, business-critical consumer for order creation; `weekly-reporting` is a confirmed asynchronous consumer, and `warehouse-fulfillment` is a likely downstream consumer via fulfillment events.
+- **Best on-call model:** `Commerce Core` primary, `Data Platform` secondary for DB/platform issues, `SRE` incident coordinator/initial triage. This closes the current ambiguity where pages often land with `SRE` first.
+- **Minimum trust commitments:** To make order creation trustworthy, success must mean a durable authoritative order exists, failure must mean checkout cannot assume creation, and retry behavior must be safe. Idempotency is the main recommended addition, but its current status is unknown.
+- **Confidence:** High on ownership split and `checkout-api` criticality; medium on the best-fit escalation model; low on exact retry semantics, API schema, and numeric SLOs because the source material does not define them.
+
+**`service-contract.yaml`**
+```yaml
+kind: service-contract
+version: 0.1-draft
+service: order-management
+status: draft
+scope:
+  business_capability: authoritative order record, order status, downstream fulfillment events
+  critical_user_journey: checkout order creation
+  system_role: system of record for orders
+source_documents:
+  - .claude/examples/ecommerce-modernized/system-overview.md
+  - .claude/examples/ecommerce-modernized/service-inventory.md
+  - .claude/examples/ecommerce-modernized/operations-and-incidents.md
+  - .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+business_criticality:
+  tier: customer-critical
+  rationale:
+    - checkout is the most business-critical customer-visible path
+    - checkout-api submits orders synchronously to order-management
+  confidence: high
+
+ownership:
+  accountable_team:
+    name: Commerce Core
+    responsibilities:
+      - service behavior and correctness
+      - order creation semantics
+      - deployment and rollback decisions for application changes
+      - customer-impacting incident decisions for order-management
+    rationale:
+      - service inventory assigns order-management to Commerce Core
+      - application code is owned by Commerce Core
+    confidence: high
+
+  supporting_teams:
+    - name: Data Platform
+      responsibilities:
+        - primary database administration
+        - backup and recovery procedures for the order database platform
+        - database-level incident support
+      rationale:
+        - architecture notes say Commerce Core owns behavior, while Data Platform administers the underlying database platform and some backup procedures
+      confidence: high
+
+    - name: SRE
+      responsibilities:
+        - incident coordination
+        - initial production triage when alerts route centrally
+        - cross-team communication during major incidents
+      rationale:
+        - service inventory says on-call escalation often lands with SRE first
+        - operations notes assign SRE incident coordination responsibility
+      confidence: high
+
+  ownership_risks:
+    - split application and database ownership can blur incident authority
+    - current escalation path is not obvious to new responders
+    - many operational decisions rely on Slack and tribal memory
+
+consumers:
+  synchronous:
+    - service: checkout-api
+      purpose: create the authoritative order after checkout validation and payment authorization
+      criticality: critical
+      interaction: blocking request in checkout hot path
+      confidence: high
+
+  asynchronous:
+    - service: weekly-reporting
+      purpose: consume order data for finance and operational reporting
+      criticality: low
+      interaction: asynchronous data consumption
+      confidence: high
+
+    - service: warehouse-fulfillment
+      purpose: act on downstream fulfillment events after order creation
+      criticality: high
+      interaction: downstream event-driven integration
+      confidence: medium
+
+dependencies:
+  direct_runtime:
+    - dependency: primary order relational database
+      owner: Data Platform
+      criticality: critical
+      notes:
+        - order data is stored on a single primary relational database
+        - replicas are used mainly for reads and reporting
+      confidence: high
+
+  end_to_end_context:
+    - dependency: checkout-api
+      role: caller in the customer checkout path
+      confidence: high
+    - dependency: payment-gateway
+      role: upstream checkout dependency before order submission
+      confidence: medium
+
+service_commitments:
+  minimal_trust_commitments:
+    - name: durable-success
+      statement: a successful create-order response means a durable authoritative order record exists in the primary system of record
+      reason: checkout must be able to trust the success response
+      confidence: medium
+
+    - name: no-phantom-success
+      statement: if order-management cannot durably create the order, it must not return success
+      reason: prevents false confirmations to checkout and customers
+      confidence: medium
+
+    - name: retrievable-order
+      statement: a successful create-order response returns an order identifier and initial order status that can be looked up later
+      reason: checkout confirmation and later status updates depend on a stable reference
+      confidence: medium
+
+    - name: safe-retries
+      statement: retried create-order requests should not create duplicate orders when the caller retries the same intent
+      reason: checkout is a synchronous critical path and timeout/retry ambiguity would make order creation untrustworthy
+      confidence: low
+      contract_status: recommended_addition
+
+    - name: downstream-decoupling
+      statement: fulfillment and reporting side effects should not be required to complete before the initial order creation success response
+      reason: order creation trust should depend on the authoritative order record, not slower downstream processing
+      confidence: medium
+
+availability_and_latency:
+  current_state:
+    - no published service-tier map exists
+    - no live internal SLA dashboard is shared across teams
+    - percentiles are discussed, but few explicit commitments are written down
+  contract_position:
+    - order creation must be treated as customer-critical because it is part of checkout
+    - numeric latency and availability objectives are required but currently unknown
+  confidence: high
+
+observability:
+  minimum_required_signals:
+    - order creation success rate
+    - order creation latency
+    - database write and commit failures
+    - checkout-to-order-management error rate
+    - duplicate-order or retry-collision rate
+    - lag or failure in downstream fulfillment event publication
+  current_gaps:
+    - monitoring is stronger for infrastructure than customer-visible journeys
+    - end-user degradation is not always detected quickly
+  confidence: high
+
+incident_and_on_call:
+  target_model:
+    primary_on_call:
+      team: Commerce Core
+      owns:
+        - service-level diagnosis
+        - application rollback or mitigation
+        - final decision on service behavior during incidents
+      confidence: medium
+
+    secondary_on_call:
+      - team: Data Platform
+        engage_when:
+          - primary database unavailable
+          - storage, replication, backup, or failover issues affect order creation
+        confidence: medium
+
+      - team: SRE
+        engage_when:
+          - incident requires cross-team coordination
+          - alert routes first to central operations
+          - severity requires an incident commander
+        confidence: medium
+
+  escalation_rules:
+    - trigger: checkout failures or elevated order creation latency/errors
+      severity: high
+      route:
+        - SRE may coordinate initial response
+        - Commerce Core becomes accountable responder immediately
+      confidence: medium
+
+    - trigger: order database availability or recovery issue
+      severity: high
+      route:
+        - Commerce Core pages Data Platform immediately
+        - SRE coordinates if impact is customer-visible or cross-team
+      confidence: medium
+
+  notes:
+    - this target model resolves the current state where escalation often lands with SRE first
+    - SRE should coordinate, not absorb service ownership
+
+recovery:
+  minimum_commitments:
+    - a documented runbook exists for create-order degradation
+    - a documented runbook exists for order database failure or failover
+    - responders can verify whether a customer order was created before asking checkout to retry
+    - backup and failover ownership is explicit between Commerce Core and Data Platform
+  current_risks:
+    - failover steps are documented unevenly
+    - recovery templates exist but are not consistently filled out
+  confidence: medium
+
+known_risks:
+  - split application and database ownership creates coordination risk
+  - there is no published service contract or tiering for this customer-critical path
+  - no formal Game Day has been run in the last 12 months
+  - operational knowledge is partially tribal
+
+unknowns:
+  - exact create-order API request and response schema
+  - whether idempotency keys or deduplication already exist
+  - current retry behavior in checkout-api on timeout or partial failure
+  - explicit paging tool, responder schedule, and severity definitions
+  - current RTO, RPO, and restore-test frequency for the order database
+  - whether warehouse-fulfillment consumes directly from order-management or through another integration layer
+
+confidence_summary:
+  high:
+    - Commerce Core is the accountable application owner
+    - Data Platform administers the primary order database
+    - SRE often receives initial escalation
+    - checkout-api is the critical synchronous consumer
+  medium:
+    - the best-fit on-call model is Commerce Core primary, Data Platform secondary for DB, SRE as coordinator
+    - durable-write-on-success is the minimum trustworthy order-creation contract
+    - fulfillment is a downstream consumer of order events
+  low:
+    - current idempotency support
+    - exact API-level contract fields
+    - numeric SLOs and recovery objectives
+```
+
+**Recommended `.architecture` Artifacts**
+- **First save:** `.architecture/service-contracts/order-management/service-contract.yaml` because it clarifies ownership, consumers, and the minimum trust contract in one place.
+- **Next save:** `.architecture/operations/order-management-escalation-and-oncall.md` to remove the current ambiguity between `Commerce Core`, `Data Platform`, and `SRE`.
+- **Next save:** `.architecture/risks/checkout-order-creation-risk-matrix.md` because leadership explicitly wants a simple living risk matrix before the seasonal launch.
+- **Useful fourth artifact:** `.architecture/dependencies/checkout-order-creation-path.md` to map `storefront-web -> checkout-api -> payment-gateway -> order-management` plus failure modes and recovery decisions.

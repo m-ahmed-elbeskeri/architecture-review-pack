@@ -1,0 +1,52 @@
+{
+  "passed": 9,
+  "total": 9,
+  "pass_rate": 1.0,
+  "checks": [
+    {
+      "name": "mentions_accountable_owner",
+      "passed": true,
+      "evidence": "accountable owner"
+    },
+    {
+      "name": "mentions_consumers_or_journeys",
+      "passed": true,
+      "evidence": "consumer"
+    },
+    {
+      "name": "mentions_commitments",
+      "passed": true,
+      "evidence": "commitment"
+    },
+    {
+      "name": "mentions_support_or_escalation",
+      "passed": true,
+      "evidence": "support"
+    },
+    {
+      "name": "mentions_split_ownership",
+      "passed": true,
+      "evidence": "catalog-api"
+    },
+    {
+      "name": "mentions_monitoring_gap",
+      "passed": true,
+      "evidence": "dashboard"
+    },
+    {
+      "name": "mentions_unknowns_or_confidence",
+      "passed": true,
+      "evidence": "unknowns"
+    },
+    {
+      "name": "names_saved_artifact",
+      "passed": true,
+      "evidence": ".architecture/service-contract-matrix.md"
+    },
+    {
+      "name": "names_saved_report",
+      "passed": true,
+      "evidence": ".architecture/service-contract-report.md"
+    }
+  ]
+}

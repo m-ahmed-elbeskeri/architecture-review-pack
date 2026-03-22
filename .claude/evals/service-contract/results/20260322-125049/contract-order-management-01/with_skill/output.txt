@@ -1,0 +1,233 @@
+**YAML Draft**
+```yaml
+service: "order-management"
+scope: "Order creation, authoritative order record, order status, and downstream fulfillment signaling for the ecommerce-modernized checkout path"
+sources:
+  - ".claude/examples/ecommerce-modernized/system-overview.md"
+  - ".claude/examples/ecommerce-modernized/service-inventory.md"
+  - ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+  - ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+
+contract_status: "incomplete"
+
+confidence:
+  overall: "low"
+  ownership: "medium"
+  consumer_mapping: "high"
+  support_model: "low"
+  commitments: "low"
+
+evidence:
+  direct:
+    - "Commerce Core is listed as the team for order-management."
+    - "Application code is owned by Commerce Core."
+    - "The primary order database is administered by Data Platform."
+    - "On-call escalation often lands with SRE first."
+    - "checkout-api calls order-management synchronously in the checkout path."
+    - "Checkout is the most business-critical customer-visible path."
+    - "No published service-tier map exists."
+    - "No shared internal SLA dashboard exists."
+    - "Database failover and recovery steps are documented unevenly."
+  inferred:
+    - "order-management should be treated as a tier-1 internal service because it is synchronous in checkout and stores the authoritative order record."
+    - "Commerce Core should be the primary accountable on-call team even when SRE coordinates incidents and Data Platform supports the database platform."
+
+ownership:
+  accountable_team: "Commerce Core"
+  named_owner_confirmed: false
+  owner_accountabilities:
+    - "Order-management API behavior and versioning"
+    - "Order creation correctness"
+    - "Order data schema and lifecycle"
+    - "Deploy and rollback decisions"
+    - "Monitoring review and SLA/SLO outcomes"
+    - "Incident response for service behavior and consumer communication"
+  support_partners:
+    - team: "Data Platform"
+      responsibilities:
+        - "Primary database administration"
+        - "Some backup procedures"
+        - "Database failover support"
+    - team: "SRE"
+      responsibilities:
+        - "Initial incident intake in many cases"
+        - "Incident coordination"
+        - "Parts of observability"
+
+consumers:
+  primary:
+    - service: "checkout-api"
+      usage: "Synchronous order creation during checkout"
+      consumer_need:
+        - "Unambiguous create-order success or failure"
+        - "Low latency"
+        - "Retry safety without duplicate orders"
+      criticality: "customer-critical"
+  secondary:
+    - service: "warehouse-fulfillment"
+      usage: "Consumes downstream fulfillment events and order status"
+      criticality: "high"
+    - service: "weekly-reporting"
+      usage: "Consumes order data asynchronously for internal reporting"
+      criticality: "non-customer-critical"
+
+customer_journeys:
+  - "Check out with card payment"
+  - "Receive order confirmation and shipment updates"
+
+criticality:
+  assumed_tier: "tier-1 internal service"
+  rationale:
+    - "It is on the synchronous checkout path."
+    - "It holds the authoritative order record."
+    - "Failure after payment authorization risks direct customer harm and reconciliation work."
+
+support_model:
+  current_state:
+    primary_pager_confirmed: false
+    first_escalation_often: "SRE"
+    escalation_chain_documented: false
+  target_model:
+    primary_on_call_team: "Commerce Core"
+    first_support_partner: "SRE"
+    specialized_escalation:
+      - issue_type: "Database platform, failover, backup, storage saturation"
+        team: "Data Platform"
+      - issue_type: "Cross-service incident coordination"
+        team: "SRE"
+  required_escalation_path:
+    - "SRE may triage or coordinate, but Commerce Core owns service recovery and consumer updates."
+    - "Data Platform is engaged for database platform faults and failover execution."
+    - "Checkout consumer owner is notified immediately for create-order degradation or unknown-order outcomes."
+
+operating_model:
+  api_and_versioning: "Commerce Core"
+  deploy_and_rollback: "Commerce Core"
+  data_schema_and_lifecycle:
+    accountable_team: "Commerce Core"
+    platform_partner: "Data Platform"
+  monitoring_and_alerting:
+    accountable_team: "Commerce Core"
+    partner: "SRE"
+    maturity: "weak"
+  incident_response:
+    accountable_team: "Commerce Core"
+    partner: "SRE"
+    maturity: "weak"
+
+minimal_commitments:
+  - id: "create_order_availability"
+    type: "availability"
+    draft_target: "99.95% monthly successful create-order completion for valid requests from checkout-api"
+    measurement: "Successful durable order creations divided by total valid create-order requests"
+    evidence_level: "inferred draft"
+  - id: "create_order_latency"
+    type: "latency"
+    draft_target: "p95 under 400 ms and p99 under 1200 ms under normal weekday business traffic"
+    measurement: "Server-side create-order latency from request acceptance to durable write result"
+    evidence_level: "inferred draft"
+  - id: "create_order_durability"
+    type: "correctness"
+    draft_target: "A success response is sent only after the authoritative order record is durably written and an order identifier is assigned"
+    measurement: "Audit of response logs against write acknowledgment and database state"
+    evidence_level: "inferred draft"
+  - id: "retry_safety"
+    type: "idempotency"
+    draft_target: "Retries for the same payment attempt do not create duplicate orders"
+    measurement: "Idempotency key or equivalent duplicate-detection metric with alerting on duplicates"
+    evidence_level: "inferred draft"
+  - id: "payment_to_order_reconciliation"
+    type: "reconciliation"
+    draft_target: "If payment is authorized but order creation is not confirmed durable, an immediate reconciliation signal is emitted and reviewed within 5 minutes"
+    measurement: "Count and age of charged-without-confirmed-order reconciliation items"
+    evidence_level: "inferred draft"
+  - id: "fulfillment_event_timeliness"
+    type: "downstream_delivery"
+    draft_target: "For successful orders, downstream fulfillment event availability within 60 seconds"
+    measurement: "Lag from durable order write to event availability for warehouse consumers"
+    evidence_level: "inferred draft"
+
+observability:
+  current_gaps:
+    - "No shared internal SLA dashboard"
+    - "Customer journey degradation is less visible than infrastructure failure"
+    - "Few explicit percentile commitments are written down"
+  minimum_required_dashboards:
+    - "Create-order success rate"
+    - "Create-order p95 and p99 latency"
+    - "Unknown-order or reconciliation count"
+    - "Duplicate-order detection"
+    - "Database health, saturation, and failover readiness"
+    - "Fulfillment event publication lag"
+  minimum_required_alerts:
+    - "Create-order success rate below target"
+    - "Create-order latency above target"
+    - "Any non-zero charged-without-confirmed-order reconciliation backlog"
+    - "Duplicate-order creation detected"
+
+gaps:
+  - category: "escalation/support gap"
+    detail: "SRE often receives the escalation first, but the primary accountable on-call owner is not made explicit."
+  - category: "ownership gap"
+    detail: "Database administration and some backup procedures sit with Data Platform, creating blurred boundaries unless Commerce Core retains explicit outcome accountability."
+  - category: "commitment gap"
+    detail: "No explicit internal contract for order creation success, latency, durability, retry safety, or reconciliation is stated."
+  - category: "observability gap"
+    detail: "No shared SLA dashboard or consumer-visible journey monitoring is described."
+  - category: "recovery gap"
+    detail: "Failover and recovery documentation is uneven for the single-primary order database."
+
+unknowns_to_confirm:
+  - "Who is the named accountable service owner within Commerce Core?"
+  - "Who is the primary pager today for order-management incidents?"
+  - "Does create-order already enforce idempotency or duplicate detection?"
+  - "Is a success response emitted only after durable database commit?"
+  - "What is the exact process when payment is authorized but order creation times out or fails?"
+  - "What are the current success-rate, latency, and event-lag baselines?"
+  - "Who executes database failover, and who has final go/no-go authority during incidents?"
+
+review:
+  cadence: "Quarterly and after any checkout or database architecture change"
+  next_review_trigger:
+    - "Before seasonal launch readiness sign-off"
+    - "After first published create-order dashboard"
+```
+
+**Report Summary**
+- **Status:** `order-management` has an identifiable accountable team, but the contract is incomplete.
+- **Confidence:** Medium on owner and consumers; low on escalation, measurement, and service commitments.
+- **Direct Evidence:** Commerce Core owns the service code, Data Platform administers the primary database, SRE often gets first escalation, `checkout-api` depends on `order-management` synchronously, checkout is the top customer-critical journey, and shared SLA/tier artifacts are missing.
+- **Inference:** `order-management` should be treated as a tier-1 internal service, and Commerce Core should be the primary accountable on-call team even if SRE and Data Platform are key partners.
+
+**Parties**
+- **Owner:** Commerce Core is the accountable owner for API behavior, order correctness, deploys, rollback, and incident outcomes.
+- **Consumers:** `checkout-api` is the primary consumer; `warehouse-fulfillment` and `weekly-reporting` are downstream consumers.
+- **Support Partners:** Data Platform supports database administration and failover; SRE supports first-line coordination and observability.
+- **Criticality Assumption:** Treat `order-management` as tier-1 because it is synchronous in checkout and is the authoritative order record.
+
+**Gaps And Risks**
+- **Escalation Risk:** First escalation landing with SRE obscures who owns recovery and consumer communication.
+- **Trust Risk:** No explicit contract exists for the charged-but-no-order case after payment authorization.
+- **Observability Risk:** No shared dashboard proves create-order success, latency, or reconciliation health.
+- **Recovery Risk:** Single-primary order database plus uneven failover documentation lowers confidence in rapid recovery.
+- **Boundary Risk:** Data Platform administration is acceptable only if Commerce Core remains clearly accountable for service outcomes.
+
+**Unknowns To Confirm**
+- **Named Owner:** The accountable individual within Commerce Core is not identified.
+- **Primary Pager:** The true first-responder team for order-management incidents is not confirmed.
+- **Idempotency:** Duplicate-order prevention is not described.
+- **Durability Semantics:** It is not stated whether success is returned only after durable commit.
+- **Reconciliation:** The process for payment-authorized but not-confirmed-order scenarios is unknown.
+- **Baselines:** Current latency, success rate, and event-lag measurements are not provided.
+- **Failover RACI:** Database failover authority and execution ownership are unclear.
+
+**Recommended Updates**
+- **Now:** Name the Commerce Core service owner and primary pager, publish a one-page escalation path, and adopt the draft minimum commitments for create-order success, latency, durability, retry safety, and reconciliation.
+- **Now:** Add alerting for create-order failure rate, latency, duplicate orders, and any charged-without-order backlog.
+- **Next:** Confirm or implement idempotency, durable-success response semantics, and explicit reconciliation for payment-authorized/order-unknown cases.
+- **Next:** Run a Game Day around order creation failure after payment authorization or database failover during checkout.
+- **Track:** Publish service tiers and later extend this into a checkout-path contract matrix once adjacent services are reviewed.
+
+**Best Artifacts To Save**
+- **Primary Pair:** `.architecture/service-contract.yaml` and `.architecture/service-contract-report.md`
+- **Follow-On Artifact:** `.architecture/service-contract-matrix.md` if the scope expands from `order-management` to the full checkout critical path

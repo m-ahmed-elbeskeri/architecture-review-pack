@@ -1,0 +1,248 @@
+{
+  "date": "2026-03-22T12:37:57.225365",
+  "runtime": "codex",
+  "model": "gpt-5.4",
+  "skill": "service-contract",
+  "results": [
+    {
+      "eval_id": "contract-broad-01",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifact to save.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 193.622,
+          "total_tokens": 22510,
+          "input_tokens": 9697,
+          "output_tokens": 12813
+        },
+        "grading": {
+          "passed": 8,
+          "total": 8,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": true,
+              "evidence": "dashboard"
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract-matrix.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 136.208,
+          "total_tokens": 15142,
+          "input_tokens": 7045,
+          "output_tokens": 8097
+        },
+        "grading": {
+          "passed": 6,
+          "total": 8,
+          "pass_rate": 0.75,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "contract-order-management-01",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, and recommend the best .architecture artifact to save.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 87.314,
+          "total_tokens": 14732,
+          "input_tokens": 9686,
+          "output_tokens": 5046
+        },
+        "grading": {
+          "passed": 8,
+          "total": 8,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "confidence"
+            },
+            {
+              "name": "names_primary_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 87.601,
+          "total_tokens": 12100,
+          "input_tokens": 7034,
+          "output_tokens": 5066
+        },
+        "grading": {
+          "passed": 7,
+          "total": 8,
+          "pass_rate": 0.875,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "confidence"
+            },
+            {
+              "name": "names_primary_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "with_skill": {
+      "avg_pass_rate": 1.0,
+      "avg_total_tokens": 18621.0,
+      "avg_elapsed_seconds": 140.468
+    },
+    "baseline": {
+      "avg_pass_rate": 0.812,
+      "avg_total_tokens": 13621.0,
+      "avg_elapsed_seconds": 111.904
+    }
+  }
+}

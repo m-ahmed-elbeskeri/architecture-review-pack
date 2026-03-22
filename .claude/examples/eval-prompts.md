@@ -16,7 +16,7 @@ Use `assess-services` from `.claude/skills/assess-services/` on `.claude/example
 
 ## `service-contract`
 
-Use `service-contract` from `.claude/skills/service-contract/` on `.claude/examples/ecommerce-modernized/`. Define the operating contract for the most important services: accountable owner, primary consumers, criticality assumptions, support/on-call model, and the smallest set of internal commitments that would make the relationship usable.
+Use `service-contract` from `.claude/skills/service-contract/` on `.claude/examples/ecommerce-modernized/`. Define the operating contract for the most important services and return it in a professional project shape: `service-contract.yaml` for the machine-readable contract plus `service-contract-report.md` for the narrative review, confidence, and action plan.
 
 ## `assess-service-tiers`
 

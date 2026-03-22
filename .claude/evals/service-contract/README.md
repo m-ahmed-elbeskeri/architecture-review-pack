@@ -16,6 +16,12 @@ The runner captures:
 - programmatic grading results
 - aggregate benchmark JSON and Markdown
 
+The current evals are designed to test whether the skill produces:
+
+- a project-ready `service-contract.yaml` draft for focused single-service review
+- a companion `service-contract-report.md` recommendation
+- stronger confidence, unknowns, and artifact discipline than the baseline
+
 ## Run
 
 ```powershell

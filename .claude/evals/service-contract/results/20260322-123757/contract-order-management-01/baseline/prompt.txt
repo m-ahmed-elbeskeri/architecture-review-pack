@@ -1,0 +1,239 @@
+You are being benchmarked in Codex.
+
+Solve the task using only the inline materials provided. Do not write files.
+
+Task:
+
+Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, and recommend the best .architecture artifact to save.
+
+Input documents:
+
+### .claude/examples/ecommerce-modernized/system-overview.md
+
+# System Overview
+
+## Business Context
+
+Northwind Threads is an online apparel retailer serving the UK, EU, and US. Its business depends heavily on weekday lunch-hour traffic and seasonal product launches.
+
+## Primary User Journeys
+
+1. Browse category pages and open product-detail pages
+2. Add an item to cart
+3. Check out with card payment
+4. Receive order confirmation and shipment updates
+
+## Availability Expectations
+
+- Storefront browsing should feel continuously available to end users during business hours.
+- Checkout is considered the most business-critical customer-visible path.
+- Search and recommendations are important but are not expected to be fully blocking when degraded.
+- Internal reporting and weekly summaries are useful but not customer-critical.
+
+## Known Business Pressures
+
+- Leadership wants higher confidence before the next seasonal launch.
+- Teams have recently split services quickly and are worried they may have created fragile boundaries.
+- The operations lead wants clearer ownership, better risk tracking, and more confidence in recovery plans.
+
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/operations-and-incidents.md
+
+# Operations And Incidents
+
+## Current Operational Posture
+
+- There is no published service-tier map.
+- There is no live internal SLA dashboard shared between teams.
+- The company has templates for recovery and disaster recovery, but they are not consistently filled out.
+- No formal Game Day has been run for this system in the last 12 months.
+- Many operational decisions are made through Slack and tribal memory.
+
+## Recent Incidents
+
+### 2026-01-14: Pricing outage during catalog change
+
+- Trigger: schema change rolled out before all pricing readers were compatible
+- User impact: product-detail pages and checkout totals failed for 19 minutes
+- Observed weakness: the storefront treated missing pricing as fatal instead of degraded
+
+### 2026-02-03: Product images unavailable
+
+- Trigger: `image-service` VM suffered repeated disk read errors
+- User impact: broken product pages and lower conversion for 47 minutes
+- Observed weakness: image delivery had no real redundancy and no CDN fallback
+
+### 2026-02-26: Identity latency spike
+
+- Trigger: `identity-service` latency rose above 800 ms during a shared platform deployment
+- User impact: checkout timeouts and slow account-page loads
+- Observed weakness: customer-critical paths had no useful local cache or graceful timeout strategy
+
+## Known Monitoring Gaps
+
+- teams monitor infrastructure health more consistently than customer-visible user journeys
+- percentiles are discussed, but few explicit commitments are written down
+- the company can usually tell when a service is broken, but not always when the end-user journey is degraded
+
+## Recovery Confidence
+
+- database backups exist, but failover steps are documented unevenly
+- incident commanders know the key people, but the escalation chain is not always obvious to new responders
+- management wants a simple risk matrix because current risks are scattered across tickets and incident postmortems
+
+
+### .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+# Architecture Decisions
+
+## Current Decisions
+
+1. The company split pricing, recommendations, and image delivery out of the monolith quickly to improve team autonomy.
+2. `catalog-api` and `order-management` still rely on databases operated partly outside the owning application teams.
+3. Product images remain on a single VM because the migration to CDN-backed object storage was postponed twice.
+4. Order data is stored on a single primary relational database with replicas used mainly for reads and reporting.
+
+## Debt And Open Questions
+
+### Boundary quality
+
+- Some leaders want to split checkout further, but engineers are not convinced the current boundaries are healthy yet.
+- Recommendations may not deserve the same operational treatment as pricing, but the code paths are not clearly separated in the storefront rendering flow.
+
+### Data ownership
+
+- Commerce Core owns order-management behavior, but Data Platform administers the underlying database platform and some backup procedures.
+- Catalog data changes flow through multiple teams, creating coordination risk during schema changes.
+
+### Risk reduction candidates
+
+- Add cached or last-known-good pricing for product-detail pages
+- move product images to CDN-backed object storage
+- publish service tiers and service contracts for customer-visible paths
+- create one living risk matrix for the team that owns the storefront and checkout journey
+- run a Game Day around identity-service latency or pricing-shipping failure
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not use tools unless absolutely necessary.
+
+- Return only the final review.
