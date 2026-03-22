@@ -11,7 +11,7 @@ Strong outputs should surface most of these themes, though wording and prioritiz
 - Product images are a meaningful business dependency with weak resilience because they live on a single VM.
 - Recovery confidence is limited because plans and Game Days are not part of a live operating rhythm.
 
-## `service-architecture`
+## `discuss-architecture`
 
 - The system already has service boundaries, but not all of them are healthy.
 - Further splitting checkout is probably not the next best move; cleanup of existing boundaries and ownership is more valuable first.

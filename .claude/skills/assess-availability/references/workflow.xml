@@ -97,6 +97,23 @@ Preferred specialist reviewers already available in `.claude/agents/`:
 </anti_patterns>
 
 <process>
+  <step name="opening_advisory">
+    First determine whether an explicit contract already exists for the service or critical path in scope.
+    Treat any of these as sufficient evidence of an existing contract layer:
+    - `service-contract.yaml`
+    - `service-contract-report.md`
+    - `service-contract-matrix.md`
+    - equivalent repo documentation that clearly defines accountable ownership, primary consumers, commitments, and escalation
+
+    Before deep review, tell the user up front:
+    - service contracts are recommended for customer-critical services because they clarify accountable ownership, consumer expectations, and escalation
+    - they are not a prerequisite for the availability assessment
+    - the assessment will continue either way and missing contracts will be flagged where they materially affect availability confidence
+
+    Only give this opening note when that contract layer is missing or clearly incomplete.
+    If a usable contract already exists, skip the note and proceed directly.
+  </step>
+
   <step name="establish_known_context">
     Summarize what is already known:
     - system or service in scope

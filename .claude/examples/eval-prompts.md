@@ -6,9 +6,9 @@ These prompts are intended for developing and regression-testing the skill suite
 
 Use `assess-availability` from `.claude/skills/assess-availability/` on the docs in `.claude/examples/ecommerce-modernized/`. Assess the real availability posture of the storefront and checkout path, ask only the missing questions that materially change the answer, and produce a reusable report path under `.architecture/availability-assessment.md`.
 
-## `service-architecture`
+## `discuss-architecture`
 
-Use `service-architecture` from `.claude/skills/service-architecture/` on `.claude/examples/ecommerce-modernized/`. Assess whether the current service boundaries make sense, which boundaries are real versus premature, and whether the shared data flows are making the architecture harder to operate.
+Use `discuss-architecture` from `.claude/skills/discuss-architecture/` on `.claude/examples/ecommerce-modernized/`. Assess whether the current service boundaries make sense, which boundaries are real versus premature, and whether the shared data flows are making the architecture harder to operate.
 
 ## `assess-services`
 

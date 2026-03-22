@@ -1,6 +1,6 @@
 ---
-name: service-architecture
-description: Assessing monolith-versus-services tradeoffs, service boundaries, data ownership, stateless versus stateful design, and partitioning choices. Use when the assistant needs to decide whether an application should split into services, where boundaries should go, who should own data, or whether a proposed service or datastore split is real or premature.
+name: discuss-architecture
+description: Discussing monolith-versus-services tradeoffs, service boundaries, data ownership, stateless versus stateful design, and partitioning choices. Use when the assistant needs to decide whether an application should split into services, where boundaries should go, who should own data, or whether a proposed service or datastore split is real or premature.
 ---
 <objective>
 Assess whether architecture boundaries improve scaling, ownership, and operability or just add more complexity.

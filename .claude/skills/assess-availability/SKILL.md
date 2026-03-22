@@ -29,10 +29,12 @@ Default saved artifact:
 Service contracts are helpful but not required.
 If critical services do not yet have explicit contracts, continue the availability review and call that out early as an improvement that would sharpen ownership, commitments, and recovery confidence.
 
-Before the main review begins, say this plainly to the user in your own words:
+Only when no explicit contract is present for the customer-critical service or path in scope, say this plainly to the user in your own words before the main review begins:
 - service contracts are recommended for customer-critical services because they make ownership, commitments, and escalation clearer
 - they are not required for an availability review
 - the assessment will continue either way and will flag missing contracts where relevant
+
+If a usable service contract already exists, skip that opening note and proceed directly.
 
 Default output shape:
 1. Availability snapshot

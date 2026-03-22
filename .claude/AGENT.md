@@ -1,5 +1,9 @@
 # Availability Review Workflow
 
+Start with:
+
+- `.claude/README.md` for user-facing flow, value, use cases, and outputs
+
 Project-local runtime assets now live under:
 
 - `.claude/skills/`
@@ -8,7 +12,7 @@ Project-local runtime assets now live under:
 Canonical editable skill definitions now live under `.claude/skills/`:
 
 - `.claude/skills/assess-availability/`
-- `.claude/skills/service-architecture/`
+- `.claude/skills/discuss-architecture/`
 - `.claude/skills/assess-services/`
 - `.claude/skills/service-contract/`
 - `.claude/skills/assess-service-tiers/`

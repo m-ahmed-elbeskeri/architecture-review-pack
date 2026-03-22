@@ -6,7 +6,7 @@
 - Goal: verify that the skill suite produces architect-grade output against the bundled ecommerce example
 - Skills exercised:
   - `assess-availability`
-  - `service-architecture`
+- `discuss-architecture`
 
 ## Test 1: `assess-availability`
 
@@ -64,7 +64,7 @@ Quality notes:
 - The output was architect-useful because it prioritized hot-path risks and sequenced actions rather than stopping at observations.
 - The output improved further once the skill entrypoint itself was tightened to ask for evidence, inference, and now/next/later sequencing explicitly.
 
-## Test 2: `service-architecture`
+## Test 2: `discuss-architecture`
 
 ### Simulated output summary
 
@@ -120,11 +120,11 @@ Quality notes:
 
 Updated:
 - `.claude/skills/assess-availability/SKILL.md`
-- `.claude/skills/service-architecture/SKILL.md`
+- `.claude/skills/discuss-architecture/SKILL.md`
 
 Changes:
 - availability output shape now explicitly asks for evidence, inferences, unknowns, and now/next/later sequencing
-- service-architecture output shape now explicitly asks for strongest options, rejected alternatives, and prerequisites/confidence
+- discuss-architecture output shape now explicitly asks for strongest options, rejected alternatives, and prerequisites/confidence
 
 ## Result
 

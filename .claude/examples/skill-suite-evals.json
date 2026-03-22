@@ -20,8 +20,8 @@
       ]
     },
     {
-      "id": "service-architecture-01",
-      "skill": "service-architecture",
+    "id": "discuss-architecture-01",
+    "skill": "discuss-architecture",
       "prompt": "Review the ecommerce-modernized example and decide whether the current service boundaries are helping or hurting. Call out premature splits, false service boundaries, and data-ownership problems.",
       "inputs": [
         ".claude/examples/ecommerce-modernized/system-overview.md",

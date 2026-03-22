@@ -1,13 +1,17 @@
 # Skill Suite
 
-This folder contains the active Claude skill entrypoints for the availability and service-architecture review pack.
+For the practical user flow, value, and expected outputs, start with:
+
+- `../README.md`
+
+This folder contains the active Claude skill entrypoints for the availability and architecture review pack.
 
 ## Skills
 
 ### `assess-availability`
 Use for end-to-end availability reviews that need to synthesize resilience, dependency behavior, tiers, SLAs, and risk posture into one assessment.
 
-### `service-architecture`
+### `discuss-architecture`
 Use for monolith-versus-services decisions, service boundaries, data ownership boundaries, and partitioning choices.
 
 ### `assess-services`
