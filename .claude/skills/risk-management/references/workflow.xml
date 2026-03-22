@@ -111,6 +111,14 @@ When the result should remain live across planning cycles, save under `.architec
     - explicitly accept it for now
   </step>
 
+  <step name="sequence_actions">
+    Separate important work into:
+    - fix now
+    - mitigate next
+    - rehearse or validate
+    - monitor and accept for now
+  </step>
+
   <step name="check_rehearsal">
     Ask whether important mitigations and recovery plans have been:
     - documented only
@@ -154,4 +162,5 @@ Always emphasize:
 - whether recovery confidence is theoretical or exercised
 - which assumptions still affect the ranking
 - what should be tracked in a living artifact
+- what should be acted on this planning cycle versus later
 </output_contract>

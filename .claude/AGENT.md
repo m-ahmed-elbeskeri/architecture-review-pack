@@ -44,6 +44,7 @@ Development fixtures and prompt examples live under:
 - `.claude/examples/`
 - `.claude/skills/README.md`
 - `.claude/templates/README.md`
+- `.claude/guides/architect-quality-bar.md`
 
 Generated project artifacts should be written to:
 

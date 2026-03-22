@@ -8,6 +8,7 @@ This folder exists to make the skill suite easier to test, improve, and demo.
 - `availability-assessment-example.md` is a sample review artifact.
 - `eval-prompts.md` contains prompt fixtures that can be used to exercise each skill.
 - `skill-suite-evals.json` contains a structured eval set for repeatable testing of the suite.
+- `ecommerce-modernized/expected-findings.md` describes the kinds of findings strong runs should surface.
 
 ## How To Use The Examples
 

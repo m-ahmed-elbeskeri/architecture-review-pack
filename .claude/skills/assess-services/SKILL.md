@@ -1,6 +1,6 @@
 ---
 name: assess-services
-description: Assessing service interactions, dependency DAGs, cascading failures, circuit breakers, retries, graceful degradation, graceful backoff, fail-fast behavior, and service limits. Use when Codex needs to review how a service or set of services should behave under failure, or when a system needs a saved dependency or failure artifact under .architecture/.
+description: Assessing service interactions, dependency DAGs, cascading failures, circuit breakers, retries, graceful degradation, graceful backoff, fail-fast behavior, and service limits. Use when the assistant needs to review how a service or set of services should behave under failure, or when a system needs a saved dependency or failure artifact under .architecture/.
 ---
 <objective>
 Assess dependency failure behavior and keep failures local instead of letting them cascade through the system.

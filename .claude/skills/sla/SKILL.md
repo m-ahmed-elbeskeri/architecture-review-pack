@@ -1,6 +1,6 @@
 ---
 name: sla
-description: Reviewing internal service-level agreements and objectives for latency, availability, error rate, traffic, and dashboarded trust between teams. Use when Codex needs to define, critique, or simplify internal SLAs or SLOs, especially for service-to-service expectations.
+description: Reviewing internal service-level agreements and objectives for latency, availability, error rate, traffic, and dashboarded trust between teams. Use when the assistant needs to define, critique, or simplify internal SLAs or SLOs, especially for service-to-service expectations.
 ---
 <objective>
 Review or define internal service commitments that create useful trust between service teams.

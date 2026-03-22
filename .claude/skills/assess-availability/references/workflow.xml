@@ -78,6 +78,8 @@ Preferred specialist reviewers already available in `.claude/agents/`:
 - If commitments exist but are not monitored, treat that as a trust and operability gap.
 - If a recovery plan exists but has not been exercised, treat it as lower-confidence evidence.
 - If the architecture relies on apparent redundancy with shared hidden dependencies, flag false independence.
+- Prefer two to four high-leverage actions over a long undifferentiated backlog.
+- If there are multiple credible improvement paths, compare them explicitly before recommending one.
 </decision_rules>
 
 <anti_patterns>
@@ -152,6 +154,22 @@ Preferred specialist reviewers already available in `.claude/agents/`:
     - what still needs confirmation from the user or team
   </step>
 
+  <step name="compare_options">
+    When more than one reasonable improvement path exists, compare the leading options in terms of:
+    - customer impact reduction
+    - implementation effort
+    - operational complexity added
+    - confidence level
+  </step>
+
+  <step name="sequence_actions">
+    Separate recommendations into:
+    - now
+    - next
+    - later or track
+    so the output can guide planning instead of just describing problems.
+  </step>
+
   <step name="save_report">
     If the review should remain reusable, create or update `.architecture/availability-assessment.md` using the shared template and include:
     - scope
@@ -179,5 +197,7 @@ That means:
 - connect issues to customer-visible impact
 - avoid generic best-practice dumping
 - surface key assumptions and open questions when certainty is limited
+- compare credible options when the path is not obvious
 - end with a small number of high-leverage next actions
+- state confidence level where major unknowns remain
 </output_contract>

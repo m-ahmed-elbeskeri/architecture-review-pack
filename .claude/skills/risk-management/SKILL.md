@@ -1,6 +1,6 @@
 ---
 name: risk-management
-description: Identifying architectural and operational risks, building risk matrices, prioritizing likelihood versus severity, proposing mitigations and recovery plans, validating recovery confidence with Game Days, and reviewing proactive reduced-risk design techniques. Use when Codex needs to create or review a living risk matrix, plan mitigations, define triggered and recovery actions, or assess whether a system is reducing risk by design.
+description: Identifying architectural and operational risks, building risk matrices, prioritizing likelihood versus severity, proposing mitigations and recovery plans, validating recovery confidence with Game Days, and reviewing proactive reduced-risk design techniques. Use when the assistant needs to create or review a living risk matrix, plan mitigations, define triggered and recovery actions, or assess whether a system is reducing risk by design.
 ---
 <objective>
 Identify, prioritize, and track known risks with a living risk matrix, then pair important risks with mitigations and recovery plans.

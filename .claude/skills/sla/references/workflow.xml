@@ -97,12 +97,21 @@ When the result should remain reusable, save under `.architecture/`:
     Remove or compress low-value commitments until the set is small enough to be remembered and operated.
   </step>
 
+  <step name="compare_target_options">
+    If several target levels are plausible, compare them in terms of:
+    - consumer usefulness
+    - dependency realism
+    - measurement confidence
+    - operational burden
+  </step>
+
   <step name="report">
     Return:
     1. SLA snapshot
     2. unrealistic or missing commitments
     3. monitoring and dashboard gaps
-    4. best saved SLA artifact
+    4. recommended target set and negotiation notes
+    5. best saved SLA artifact
   </step>
 </process>
 
@@ -113,5 +122,6 @@ Always connect targets to:
 - consumer need
 - dependency realism
 - measurement and alertability
+- the commitments you intentionally did not include
 - any assumptions or open questions that still affect the commitment
 </output_contract>

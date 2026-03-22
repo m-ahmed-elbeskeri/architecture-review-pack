@@ -93,6 +93,13 @@ When the result should remain reusable, save under `.architecture/`:
     - explicit failure isolation
   </step>
 
+  <step name="map_response_urgency">
+    Connect tiering to response posture:
+    - who should be paged
+    - how urgently the team should respond
+    - whether business-hours handling is acceptable
+  </step>
+
   <step name="report">
     Return:
     1. tier snapshot
@@ -110,4 +117,5 @@ Explain:
 - what operational expectation follows from it
 - what assumptions the tier depends on
 - where dependency handling must change because of it
+- what response urgency or escalation consequence follows from it
 </output_contract>

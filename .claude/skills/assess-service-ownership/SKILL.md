@@ -1,6 +1,6 @@
 ---
 name: assess-service-ownership
-description: Assessing service ownership, service-to-team accountability, support-team boundaries, and whether teams truly own services end to end. Use when Codex needs to review ownership clarity, accountability gaps, service registries, or STOSA readiness.
+description: Assessing service ownership, service-to-team accountability, support-team boundaries, and whether teams truly own services end to end. Use when the assistant needs to review ownership clarity, accountability gaps, service registries, or STOSA readiness.
 ---
 <objective>
 Assess whether service ownership is clear, end to end, and consistent with STOSA.

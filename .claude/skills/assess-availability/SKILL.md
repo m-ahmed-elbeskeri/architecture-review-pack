@@ -1,6 +1,6 @@
 ---
 name: assess-availability
-description: Assessing system availability end to end by measuring uptime expectations, identifying customer-visible failure risks, reviewing resilience, dependency behavior, observability, tiers, SLAs, and risk posture, and producing a reusable availability assessment report under .architecture. Use when Codex needs to evaluate how available a service or application really is and what to improve next.
+description: Assessing system availability end to end by measuring uptime expectations, identifying customer-visible failure risks, reviewing resilience, dependency behavior, observability, tiers, SLAs, and risk posture, and producing a reusable availability assessment report under .architecture. Use when the assistant needs to evaluate how available a service or application really is and what to improve next.
 ---
 <objective>
 Assess actual availability posture, flag the largest availability risks, and produce a reusable architecture report.

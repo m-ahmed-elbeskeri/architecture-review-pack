@@ -44,6 +44,7 @@ When the result should live beyond the conversation, save under `.architecture/`
 - Reject fake service boundaries where consumers still need direct database access.
 - Treat oversplitting as a real architecture failure mode, not just a style preference.
 - If the request is really about data locality or partitioning, emphasize those trade-offs explicitly rather than hiding them inside service language.
+- If the status quo is better than the proposed split, say so directly and explain why.
 </decision_rules>
 
 <anti_patterns>
@@ -101,6 +102,15 @@ When the result should live beyond the conversation, save under `.architecture/`
     - migration complexity
   </step>
 
+  <step name="compare_options">
+    Compare the most realistic options:
+    - keep current shape
+    - do prerequisite cleanup first
+    - split around one narrower boundary
+    - split more broadly
+    Use cost, autonomy, operability, and risk reduction as the comparison lens.
+  </step>
+
   <step name="decide">
     Return one of:
     - split now
@@ -127,4 +137,6 @@ Professional-architect style means:
 - clear explanation of boundary economics
 - explicit assumptions or questions that still affect the decision
 - clear explanation of why the recommended move reduces risk or complexity
+- explicit comparison against the strongest plausible alternative
+- clear note of any prerequisite work required before the recommendation is safe
 </output_contract>

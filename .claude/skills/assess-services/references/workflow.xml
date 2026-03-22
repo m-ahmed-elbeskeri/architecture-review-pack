@@ -80,6 +80,13 @@ When the graph or mitigation work is worth reusing, save under `.architecture/`:
     - likely fan-out points for cascade
   </step>
 
+  <step name="classify_dependency_necessity">
+    For the hot path, distinguish:
+    - mandatory dependencies
+    - optional dependencies
+    - dependencies that should be made asynchronous or cached
+  </step>
+
   <step name="review_failure_modes">
     Check for:
     - slow responses
@@ -107,12 +114,21 @@ When the graph or mitigation work is worth reusing, save under `.architecture/`:
     over vague "add retries" guidance
   </step>
 
+  <step name="compare_containment_options">
+    If there are multiple credible containment strategies, compare them by:
+    - blast-radius reduction
+    - impact on response correctness
+    - implementation complexity
+    - risk of introducing new failure modes
+  </step>
+
   <step name="report">
     Return:
     1. critical path and dependency DAG summary
     2. highest-risk cascading paths
     3. best graceful-handling or containment options
-    4. saved artifact recommendation if the result should remain reusable
+    4. recommended implementation order
+    5. saved artifact recommendation if the result should remain reusable
   </step>
 </process>
 
@@ -124,5 +140,6 @@ Always connect the recommendation to:
 - consumer impact
 - contract integrity
 - implementation leverage
+- the strongest alternative you rejected when relevant
 - any key assumptions still awaiting confirmation
 </output_contract>

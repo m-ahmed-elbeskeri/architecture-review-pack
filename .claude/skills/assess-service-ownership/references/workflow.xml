@@ -87,6 +87,14 @@ When the result should remain live, save under `.architecture/`:
     - incident response and on-call
   </step>
 
+  <step name="classify_ownership_state">
+    For each important service, classify ownership as:
+    - clear
+    - partial
+    - ambiguous
+    - structurally split
+  </step>
+
   <step name="review_support_model">
     Separate support capability from service accountability.
     Call out where shared teams help and where they are masking broken ownership.
@@ -109,4 +117,5 @@ Say:
 - why it hurts delivery or reliability
 - what assumptions still need confirmation
 - what minimum tracking or governance change would fix it
+- what should change first versus what can wait
 </output_contract>
