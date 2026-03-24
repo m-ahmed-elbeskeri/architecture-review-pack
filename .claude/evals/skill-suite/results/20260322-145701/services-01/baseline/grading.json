@@ -1,0 +1,37 @@
+{
+  "passed": 5,
+  "total": 6,
+  "pass_rate": 0.8333,
+  "checks": [
+    {
+      "name": "mentions_pricing_on_product_detail",
+      "passed": true,
+      "evidence": "product-detail"
+    },
+    {
+      "name": "mentions_recommendations_should_not_block",
+      "passed": true,
+      "evidence": "recommendations"
+    },
+    {
+      "name": "mentions_checkout_identity_latency_risk",
+      "passed": true,
+      "evidence": "checkout"
+    },
+    {
+      "name": "mentions_retry_or_circuit_breaker_risk",
+      "passed": true,
+      "evidence": "retry"
+    },
+    {
+      "name": "mentions_blast_radius_or_cascade",
+      "passed": true,
+      "evidence": "cascade"
+    },
+    {
+      "name": "names_service_failure_artifact",
+      "passed": false,
+      "evidence": ""
+    }
+  ]
+}

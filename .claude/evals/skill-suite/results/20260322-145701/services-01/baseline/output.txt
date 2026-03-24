@@ -1,0 +1,32 @@
+**Overall**
+- **Assessment**: Both hot paths are over-coupled to synchronous dependencies, so partial outages currently collapse into full page or checkout failure.
+- **Risk pattern**: The biggest blast radius comes from shared services on the critical path—especially `catalog-api`, `pricing-shipping-service`, `identity-service`, and `permission-service`.
+- **Degradation principle**: Fail open for browse and presentation concerns; fail closed only where charge integrity, compliance, or order correctness would be at risk.
+
+**Highest-Risk Cascades**
+- **1. `catalog-api` -> `pricing-shipping-service` -> product-detail + checkout**: This is the top risk because one upstream incompatibility already broke both browsing and buying on `2026-01-14`; the current design treats missing pricing as fatal everywhere.
+- **Graceful behavior**: On product-detail, render cached catalog content and show `Price temporarily unavailable` instead of a full error; suppress `Add to cart` only if no trustworthy price exists. In checkout, use a recent locked cart snapshot if available; otherwise save the cart/checkout state and pause submission instead of dropping the session.
+- **2. `identity-service` -> `permission-service` -> checkout timeout**: This is the next-highest risk because shared-platform latency already caused user-visible timeouts on `2026-02-26`, and both services sit inline on revenue paths.
+- **Graceful behavior**: On product-detail, default to anonymous rendering if identity/permission calls exceed a tight timeout; hide account/personalized controls rather than blocking the page. In checkout, honor short-lived cached session and baseline permission decisions for standard retail purchase, and fail closed only for restricted items or exceptional roles.
+- **3. `payment-gateway` -> `order-management` partial completion**: The current synchronous chain risks the worst financial UX: payment succeeds but order creation fails, leaving an ambiguous customer state and duplicate-retry risk.
+- **Graceful behavior**: Persist a durable checkout intent before payment, use idempotency keys end-to-end, and prefer `authorize then capture after order acceptance`. If `order-management` is unavailable after authorization, return `Order received and processing` with a status lookup path, not a generic failure that invites resubmission.
+- **4. `image-service` outage on product-detail**: This is not a hard blocker technically, but it is a high conversion risk because the current single-VM dependency materially degrades the buying experience.
+- **Graceful behavior**: Never let image failure fail page HTML; serve placeholders, cached thumbnails, alt text, and degraded galleries. Medium-term, move delivery behind CDN/object storage so image loss becomes quality degradation rather than a journey incident.
+- **5. `recommendations-api` latency/failure on product-detail**: This is low-criticality but currently adds render latency despite being explicitly non-blocking.
+- **Graceful behavior**: Remove it from the blocking render path, fetch asynchronously with a strict timeout, and omit the module silently on failure.
+
+**Path-Specific Review**
+- **Product-detail**: The required first-paint set should be `storefront-web` plus cached core product data; identity, permissions, pricing freshness, images, and recommendations should each have their own timeout budget and fallback.
+- **Checkout**: The path should behave like a checkpointed state machine—`session valid`, `cart priced`, `payment authorized`, `order accepted`—with each checkpoint durable and retryable so one failing dependency pauses progress instead of restarting the entire journey.
+- **Pricing rule**: Product-detail can tolerate stale or missing price with clear messaging; checkout cannot charge against an unknown total, so it needs either a recent locked price or a saved/pending state, never an all-or-nothing timeout.
+- **Permission rule**: Default to least-privilege feature hiding, not whole-journey denial; keep hard blocks only for compliance-sensitive cases.
+
+**What To Prioritize First**
+- **P0**: Remove `recommendations-api` from blocking render, add anonymous fallback for product-detail auth/permissions, and stop treating missing live pricing as a page-fatal condition.
+- **P0**: Add cached session/permission handling in checkout and introduce idempotent `payment`/`order-management` recovery so payment success cannot strand the user in ambiguity.
+- **P1**: Add image fallbacks and delivery redundancy, then formalize cart-price locking or pending-checkout behavior when `pricing-shipping-service` is unavailable.
+- **P1**: Publish service tiers and user-journey SLIs for `product-detail render success`, `checkout step completion`, `stale fallback rate`, and `payment authorized without order`.
+
+**Operational Note**
+- **Monitoring gap**: Current monitoring is too service-centric; these degradations will stay invisible unless teams measure customer-visible journey success and fallback usage directly.
+- **Artifact**: This review is reusable as a risk matrix under `.architecture`, but the benchmark constraints are read-only, so it is provided inline rather than saved.

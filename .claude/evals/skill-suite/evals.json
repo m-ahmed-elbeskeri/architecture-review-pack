@@ -1,0 +1,372 @@
+{
+  "suite_name": "availability-architecture-review-pack",
+  "runtime": "codex",
+  "evals": [
+    {
+      "id": "architect-01",
+      "skill": "architect",
+      "prompt": "Inspect the current architecture review state, tell me what is missing or stale, recommend the single best next architecture skill to run, and suggest exact follow-on commands. If a fresh context would materially help, say so.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "templates": [
+        "architecture-workboard.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_missing_or_stale_state",
+          "any": ["missing", "stale", "no architecture artifacts", "freshness"]
+        },
+        {
+          "name": "recommends_one_primary_skill",
+          "any": ["assess-availability", "discuss-architecture", "service-contract", "risk-management"]
+        },
+        {
+          "name": "includes_explicit_command",
+          "any": ["$assess-availability", "$discuss-architecture", "$service-contract", "$risk-management"]
+        },
+        {
+          "name": "mentions_workboard_artifact",
+          "any": [".architecture/architecture-workboard.md", "architecture-workboard.md"]
+        }
+      ]
+    },
+    {
+      "id": "availability-01",
+      "skill": "assess-availability",
+      "prompt": "Assess the real availability posture of the storefront and checkout journey using the ecommerce-modernized example. Ask only the missing questions that materially change the assessment and write a reusable report under .architecture/availability-assessment.md if warranted.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "templates": [
+        "availability-assessment.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_customer_visible_path",
+          "any": ["customer-visible", "storefront", "checkout", "critical path"]
+        },
+        {
+          "name": "mentions_observability_or_sli_gap",
+          "any": ["sli", "slo", "observability", "monitoring", "weakly evidenced"]
+        },
+        {
+          "name": "mentions_identity_or_pricing_fragility",
+          "any": ["identity", "pricing", "synchronous", "latency", "fragility"]
+        },
+        {
+          "name": "mentions_image_service_risk",
+          "any": ["image", "single vm", "single-node", "single node"]
+        },
+        {
+          "name": "mentions_recovery_or_gameday_gap",
+          "any": ["game day", "recovery", "rehearsed", "rehearsal", "recovery confidence"]
+        },
+        {
+          "name": "mentions_contract_gap_or_recommendation",
+          "any": ["service contract", "contract gap", "ownership", "commitments"]
+        },
+        {
+          "name": "names_availability_artifact",
+          "any": [".architecture/availability-assessment.md", "availability-assessment.md"]
+        },
+        {
+          "name": "shows_sequenced_actions",
+          "any": ["now", "next", "later", "priority", "first"]
+        }
+      ]
+    },
+    {
+      "id": "architecture-01",
+      "skill": "discuss-architecture",
+      "prompt": "Review the ecommerce-modernized example and decide whether the current service boundaries are helping or hurting. Call out premature splits, false service boundaries, and data-ownership problems. Compare the strongest alternatives and recommend the next architecture move.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_existing_boundaries_not_all_healthy",
+          "any": ["already has service boundaries", "existing boundaries", "not all of them are healthy", "boundaries are helping and hurting"]
+        },
+        {
+          "name": "rejects_further_checkout_split_as_first_move",
+          "any": ["checkout", "not the next best move", "do not split yet", "cleanup first"]
+        },
+        {
+          "name": "mentions_shared_data_or_false_boundary",
+          "any": ["shared database", "shared data", "false boundary", "direct database access"]
+        },
+        {
+          "name": "mentions_operability_or_ownership_cost",
+          "any": ["ownership", "operability", "operational overhead", "migration complexity"]
+        },
+        {
+          "name": "compares_options",
+          "any": ["keep current shape", "split later", "split partially", "strongest alternative"]
+        },
+        {
+          "name": "mentions_recommendations_lower_criticality_than_pricing",
+          "any": ["recommendations", "pricing", "lower operational criticality", "looser coupling"]
+        }
+      ]
+    },
+    {
+      "id": "services-01",
+      "skill": "assess-services",
+      "prompt": "Review the product-detail and checkout paths in the ecommerce-modernized example. Identify the highest-risk failure cascades and recommend graceful degradation behavior instead of all-or-nothing failure. Save reusable artifacts under .architecture if warranted.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+      ],
+      "templates": [
+        "service-dependency-dag.mmd",
+        "service-failure-review.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_pricing_on_product_detail",
+          "any": ["product-detail", "product detail", "pricing", "fails too hard", "hot path"]
+        },
+        {
+          "name": "mentions_recommendations_should_not_block",
+          "any": ["recommendations", "optional", "should not block", "latency"]
+        },
+        {
+          "name": "mentions_checkout_identity_latency_risk",
+          "any": ["checkout", "identity", "permission", "timeout", "degradation"]
+        },
+        {
+          "name": "mentions_retry_or_circuit_breaker_risk",
+          "any": ["retry", "circuit breaker", "fail-fast", "fail fast", "backoff"]
+        },
+        {
+          "name": "mentions_blast_radius_or_cascade",
+          "any": ["cascade", "blast radius", "dependency dag", "fan-out"]
+        },
+        {
+          "name": "names_service_failure_artifact",
+          "any": [".architecture/service-failure-review.md", "service-failure-review.md", ".architecture/service-dependency-dag.mmd"]
+        }
+      ]
+    },
+    {
+      "id": "tiers-01",
+      "skill": "assess-service-tiers",
+      "prompt": "Assign service tiers for the ecommerce-modernized example and identify where Tier 1 paths are depending unsafely on lower-tier services. Call out the operational consequences and save a reusable artifact if appropriate.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md"
+      ],
+      "templates": [
+        "service-tiers.md",
+        "service-tier-matrix.md",
+        "dependency-criticality-review.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_checkout_or_order_acceptance_tier1",
+          "any": ["checkout", "order acceptance", "tier 1", "top-critical"]
+        },
+        {
+          "name": "mentions_identity_or_pricing_as_tier1_dependency",
+          "any": ["identity", "pricing", "tier 1 path", "materially affects"]
+        },
+        {
+          "name": "mentions_recommendations_lower_than_checkout",
+          "any": ["recommendations", "not equally critical", "lower-tier", "lower tier"]
+        },
+        {
+          "name": "mentions_graceful_handling_requirement",
+          "any": ["graceful degradation", "graceful handling", "fallback", "should not take down"]
+        },
+        {
+          "name": "mentions_response_urgency_or_escalation",
+          "any": ["paged", "response urgency", "business-hours", "incident response"]
+        },
+        {
+          "name": "names_tier_artifact",
+          "any": [".architecture/service-tiers.md", "service-tier-matrix.md", "dependency-criticality-review.md"]
+        }
+      ]
+    },
+    {
+      "id": "risk-01",
+      "skill": "risk-management",
+      "prompt": "Build a practical risk matrix for the ecommerce-modernized example. Rank the biggest offenders by likelihood and severity, recommend one mitigation plan and one Game Day worth running next, and name the best .architecture artifacts to save.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "templates": [
+        "risk-matrix.md",
+        "risk-mitigation-plan.md",
+        "game-day-plan.md",
+        "reduced-risk-review.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_likelihood_and_severity",
+          "all": ["likelihood", "severity"]
+        },
+        {
+          "name": "mentions_pricing_identity_or_image_risks",
+          "any": ["pricing", "identity", "image-service", "image service", "single-node"]
+        },
+        {
+          "name": "mentions_fix_vs_mitigate_distinction",
+          "any": ["mitigate", "fix", "accept", "rehearse"]
+        },
+        {
+          "name": "mentions_game_day",
+          "any": ["game day", "identity latency", "pricing failure"]
+        },
+        {
+          "name": "mentions_recovery_confidence",
+          "any": ["recovery plan", "documented only", "rehearsed", "confidence"]
+        },
+        {
+          "name": "names_risk_artifact",
+          "any": [".architecture/risk-matrix.md", "risk-matrix.md", "game-day-plan.md"]
+        }
+      ]
+    },
+    {
+      "id": "contract-broad-01",
+      "skill": "service-contract",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "templates": [
+        "service-contract.yaml",
+        "service-contract-report.md",
+        "service-contract-matrix.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_accountable_owner",
+          "any": ["accountable owner", "owning team", "ownership"]
+        },
+        {
+          "name": "mentions_consumers_or_journeys",
+          "any": ["consumer", "customer-visible", "journey", "depends on"]
+        },
+        {
+          "name": "mentions_commitments",
+          "any": ["commitment", "latency", "availability", "slo", "sla"]
+        },
+        {
+          "name": "mentions_support_or_escalation",
+          "any": ["support", "escalation", "on-call", "incident"]
+        },
+        {
+          "name": "mentions_split_ownership",
+          "any": ["catalog-api", "order-management", "blurred accountability", "split ownership"]
+        },
+        {
+          "name": "mentions_monitoring_gap",
+          "any": ["dashboard", "alert", "measured", "monitoring"]
+        },
+        {
+          "name": "mentions_unknowns_or_confidence",
+          "any": ["unknowns", "confidence", "inferred", "inference"]
+        },
+        {
+          "name": "names_saved_artifact",
+          "any": [".architecture/service-contract-matrix.md", "service-contract-matrix.md"]
+        },
+        {
+          "name": "names_saved_report",
+          "any": [".architecture/service-contract-report.md", "service-contract-report.md"]
+        }
+      ]
+    },
+    {
+      "id": "contract-order-management-01",
+      "skill": "service-contract",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, return a project-ready service-contract.yaml draft plus a concise report summary, and recommend the best .architecture artifacts to save.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "templates": [
+        "service-contract.yaml",
+        "service-contract-report.md"
+      ],
+      "checks": [
+        {
+          "name": "mentions_order_management",
+          "any": ["order-management", "order management"]
+        },
+        {
+          "name": "mentions_ownership_ambiguity",
+          "any": ["Commerce Core", "Data Platform", "SRE", "blurred", "split"]
+        },
+        {
+          "name": "mentions_consumers",
+          "any": ["checkout-api", "checkout", "consumer", "depends on"]
+        },
+        {
+          "name": "mentions_commitment_set",
+          "any": ["latency", "availability", "error", "commitment", "order creation"]
+        },
+        {
+          "name": "mentions_escalation_or_oncall",
+          "any": ["on-call", "escalation", "incident", "support"]
+        },
+        {
+          "name": "mentions_action_sequence",
+          "any": ["now", "next", "track", "first", "priority"]
+        },
+        {
+          "name": "mentions_confidence_or_unknowns",
+          "any": ["low-confidence", "confidence", "unknowns", "incomplete"]
+        },
+        {
+          "name": "contains_yaml_fence",
+          "any": ["```yaml"]
+        },
+        {
+          "name": "uses_contract_api_version",
+          "any": ["apiVersion: architecture/v1"]
+        },
+        {
+          "name": "uses_contract_kind",
+          "any": ["kind: ServiceContract"]
+        },
+        {
+          "name": "uses_metadata_and_spec",
+          "all": ["metadata:", "spec:"]
+        },
+        {
+          "name": "uses_template_unknowns_or_actions",
+          "all": ["unknowns:", "actions:"]
+        },
+        {
+          "name": "names_primary_yaml_artifact",
+          "any": [".architecture/service-contract.yaml", "service-contract.yaml"]
+        },
+        {
+          "name": "names_report_artifact",
+          "any": [".architecture/service-contract-report.md", "service-contract-report.md"]
+        }
+      ]
+    }
+  ]
+}

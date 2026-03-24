@@ -6,6 +6,10 @@ These prompts are intended for developing and regression-testing the skill suite
 
 Use `assess-availability` from `.claude/skills/assess-availability/` on the docs in `.claude/examples/ecommerce-modernized/`. Assess the real availability posture of the storefront and checkout path, ask only the missing questions that materially change the answer, and produce a reusable report path under `.architecture/availability-assessment.md`.
 
+## `architect`
+
+Use `architect` from `.claude/skills/architect/`. Inspect the current `.architecture/` state, tell the user what is missing or stale, and recommend the single best next architecture skill or command to run. If a fresh context window would help, say so explicitly.
+
 ## `discuss-architecture`
 
 Use `discuss-architecture` from `.claude/skills/discuss-architecture/` on `.claude/examples/ecommerce-modernized/`. Assess whether the current service boundaries make sense, which boundaries are real versus premature, and whether the shared data flows are making the architecture harder to operate.

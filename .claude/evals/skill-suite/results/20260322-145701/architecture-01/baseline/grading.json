@@ -1,0 +1,37 @@
+{
+  "passed": 5,
+  "total": 6,
+  "pass_rate": 0.8333,
+  "checks": [
+    {
+      "name": "mentions_existing_boundaries_not_all_healthy",
+      "passed": false,
+      "evidence": ""
+    },
+    {
+      "name": "rejects_further_checkout_split_as_first_move",
+      "passed": true,
+      "evidence": "checkout"
+    },
+    {
+      "name": "mentions_shared_data_or_false_boundary",
+      "passed": true,
+      "evidence": "false boundary"
+    },
+    {
+      "name": "mentions_operability_or_ownership_cost",
+      "passed": true,
+      "evidence": "ownership"
+    },
+    {
+      "name": "compares_options",
+      "passed": true,
+      "evidence": "strongest alternative"
+    },
+    {
+      "name": "mentions_recommendations_lower_criticality_than_pricing",
+      "passed": true,
+      "evidence": "recommendations"
+    }
+  ]
+}

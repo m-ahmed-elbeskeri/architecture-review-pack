@@ -1,0 +1,547 @@
+You are being benchmarked in Codex.
+
+Apply the following local skill bundle for `assess-services` exactly as instructions, but do not write files and do not read any files outside the materials provided inline.
+
+Simulate the final answer the user would receive when invoking that skill in a repo.
+
+<SKILL_MD>
+
+---
+name: assess-services
+description: Assessing service interactions, dependency DAGs, cascading failures, circuit breakers, retries, graceful degradation, graceful backoff, fail-fast behavior, and service limits. Use when the assistant needs to review how a service or set of services should behave under failure, or when a system needs a saved dependency or failure artifact under .architecture/.
+---
+<objective>
+Assess dependency failure behavior and keep failures local instead of letting them cascade through the system.
+
+Use this skill for service DAG review, graceful handling design, circuit-breaker reasoning, and fail-fast checks across one service or many.
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Load `./references/dealing-with-service-failures.md` for deeper guidance.
+
+When the graph is nontrivial, save reusable notes under `.architecture/`.
+
+Default output shape:
+1. Critical path and dependency DAG summary
+2. Highest-risk cascading paths
+3. Best graceful-handling options
+4. Saved artifact recommendation
+
+Preserve your own API contract even when a dependency misbehaves.
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Prefer graceful degradation, graceful backoff, circuit breakers, explicit limits, and fail-fast checks over retry storms and garbage responses, and ask focused questions when the hot path or desired degraded behavior is still unclear.
+</process>
+
+
+</SKILL_MD>
+
+<REFERENCE_DEALING_WITH_SERVICE_FAILURES_MD>
+
+# Dealing With Service Failures
+
+## Contents
+
+- Cascading failures
+- Failure detection
+- Response expectations
+- Mitigation patterns
+- Fail-fast behavior
+- Practical review questions
+
+## Cascading Failures
+
+The more services you have, the more chances there are for one service failure to affect many others.
+
+Review every dependency in two directions:
+
+- Downstream: what this service depends on
+- Upstream: who depends on this service
+
+The key question is not only "can the dependency fail?" but also "what does that failure do to everyone above it?"
+
+## Failure Detection
+
+Check for these failure types:
+
+- Garbled or unparsable response
+- Explicit fatal error response
+- Understandable response with invalid results
+- Response outside expected bounds
+- No response
+- Slow response
+
+Do not assume "response received" means "dependency healthy."
+
+## Response Expectations
+
+Even when a dependency fails, the service should still be:
+
+- Predictable
+- Understandable
+- Reasonable
+
+That means the API contract should still hold. Returning an explicit error is acceptable. Returning garbage is not.
+
+## Mitigation Patterns
+
+### Graceful Degradation
+
+Keep as much value as possible even when one dependency is missing.
+
+Example:
+
+- Product page without images instead of full page failure
+
+### Graceful Backoff
+
+If the original request cannot succeed, return the most useful fallback you can.
+
+Example:
+
+- Popular products page instead of a broken product details page
+
+### Circuit Breaker
+
+Stop calling a dependency when recent failures or slowdowns cross a threshold, then probe for recovery later.
+
+Use circuit breakers to protect upstream latency and avoid repeated expensive timeouts.
+
+### Fail Fast
+
+Reject requests as early as possible when they are invalid or guaranteed to fail.
+
+Benefits:
+
+- Conserves resources
+- Improves responsiveness
+- Produces clearer errors
+
+### Service Limits
+
+Publish and enforce limits like:
+
+- Maximum page size
+- Maximum batch size
+- Maximum request complexity
+
+Also distinguish permanent errors from retryable ones so callers do not amplify failures.
+
+## Practical Review Questions
+
+For a service:
+
+- What dependencies can fail, slow down, or return bad data?
+- What is the expected response for each failure mode?
+- Which responses are retryable and which are permanent?
+- Where should a circuit breaker or fallback exist?
+- Are there any requests that should be rejected before downstream work starts?
+
+For a system:
+
+- Which dependencies sit on many critical paths?
+- Where can one failure cascade into multiple consumers?
+- Which retries could create a failure storm?
+- What saved artifact would best clarify the risk: DAG, mitigation matrix, breaker plan, or review note?
+
+## Key Judgment
+
+The goal is not to avoid all failures. The goal is to keep failures local, responses sane, and recovery behavior intentional.
+
+
+</REFERENCE_DEALING_WITH_SERVICE_FAILURES_MD>
+
+<REFERENCE_WORKFLOW_XML>
+
+<purpose>
+Assess dependency failure behavior, cascading risk, and how services should degrade, back off, or fail fast when downstream systems misbehave.
+
+This workflow is for architect-level review of dependency topology, failure containment, and response-contract integrity.
+</purpose>
+
+<core_principle>
+Failures should stay local.
+
+Preserve your own API contract even when a dependency breaks its contract. If a dependency is erratic, your response should become more deliberate, not more erratic.
+</core_principle>
+
+<collaboration_principle>
+Understand the hot path and desired degraded behavior before criticizing failure handling.
+
+Ask focused questions when missing context about key dependencies, retry semantics, service limits, fallback expectations, or current incidents would materially change the recommendation. If the dependency path is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- dependency DAG mapping
+- failure-mode detection and response review
+- mitigation and graceful-handling design
+
+Otherwise keep the work inline and synthesis-first.
+</runtime_compatibility>
+
+<required_reading>
+Read `./dealing-with-service-failures.md` before reviewing behavior or designing mitigations.
+</required_reading>
+
+<saved_artifacts>
+When the graph or mitigation work is worth reusing, save under `.architecture/`:
+- `service-dependency-dag.mmd` for topology and cascade visibility
+- `service-failure-review.md` for narrative failure assessment
+- `dependency-criticality-review.md` when service tiers matter
+</saved_artifacts>
+
+<decision_rules>
+- If a dependency issue can corrupt your response contract, treat it as higher priority than a simple timeout problem.
+- If retries increase load on an already degraded dependency, classify them as a risk amplifier rather than a mitigation.
+- If a request is doomed, prefer fail-fast over resource-consuming partial execution.
+- If the system needs a reusable picture of dependencies, produce a saved artifact instead of only prose.
+</decision_rules>
+
+<anti_patterns>
+- Blind retries without retryability semantics
+- Long timeouts that simply pass downstream pain upstream
+- Returning garbage or semantically invalid fallback data
+- Letting optional or low-value dependencies block hot paths
+- Failing to distinguish permanent errors from transient ones
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - service or flow in scope
+    - critical consumer path
+    - key dependencies
+    - known failure symptoms or incidents
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - Which dependency failures hurt customers most today?
+    - What behavior is acceptable during degradation?
+    - Are retries, timeouts, and circuit breakers already in place?
+    - Which calls are optional versus mandatory on the hot path?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="map_dag">
+    Identify:
+    - upstream consumers
+    - downstream dependencies
+    - shared hot-path dependencies
+    - likely fan-out points for cascade
+  </step>
+
+  <step name="classify_dependency_necessity">
+    For the hot path, distinguish:
+    - mandatory dependencies
+    - optional dependencies
+    - dependencies that should be made asynchronous or cached
+  </step>
+
+  <step name="review_failure_modes">
+    Check for:
+    - slow responses
+    - missing responses
+    - garbled responses
+    - parseable but invalid responses
+    - out-of-bounds results
+  </step>
+
+  <step name="review_contract_integrity">
+    Ask whether the service response remains:
+    - predictable
+    - understandable
+    - reasonable
+    under each failure mode
+  </step>
+
+  <step name="choose_mitigations">
+    Prefer:
+    - graceful degradation
+    - graceful backoff
+    - circuit breakers
+    - explicit service limits
+    - fail-fast validation
+    over vague "add retries" guidance
+  </step>
+
+  <step name="compare_containment_options">
+    If there are multiple credible containment strategies, compare them by:
+    - blast-radius reduction
+    - impact on response correctness
+    - implementation complexity
+    - risk of introducing new failure modes
+  </step>
+
+  <step name="report">
+    Return:
+    1. critical path and dependency DAG summary
+    2. highest-risk cascading paths
+    3. best graceful-handling or containment options
+    4. recommended implementation order
+    5. saved artifact recommendation if the result should remain reusable
+  </step>
+</process>
+
+<output_contract>
+Outputs should help a senior engineer decide what to harden first.
+
+Always connect the recommendation to:
+- blast radius
+- consumer impact
+- contract integrity
+- implementation leverage
+- the strongest alternative you rejected when relevant
+- any key assumptions still awaiting confirmation
+</output_contract>
+
+
+</REFERENCE_WORKFLOW_XML>
+
+<TEMPLATE_SERVICE_DEPENDENCY_DAG_MMD>
+
+graph TD
+  ConsumerA["Consumer A"] --> Service["Our Service"]
+  ConsumerB["Consumer B"] --> Service
+  Service --> DepA["Service A"]
+  Service --> DepB["Service B"]
+  Service --> DepC["Service C"]
+
+  classDef focal fill:#f6f2d4,stroke:#7c6a00,color:#2b2400;
+  classDef dep fill:#e4eef9,stroke:#335d92,color:#11243f;
+  class Service focal;
+  class DepA,DepB,DepC,ConsumerA,ConsumerB dep;
+
+
+</TEMPLATE_SERVICE_DEPENDENCY_DAG_MMD>
+
+<TEMPLATE_SERVICE_FAILURE_REVIEW_MD>
+
+# Service Failure Review
+
+## Scope
+
+- Service:
+- Customer-visible path:
+- Review date:
+
+## Dependency DAG Summary
+
+- Direct consumers:
+- Direct dependencies:
+- Shared or hot-path dependencies:
+
+## Highest-Risk Failure Modes
+
+| Dependency or input | Failure mode | Customer impact | Current behavior | Desired behavior |
+| --- | --- | --- | --- | --- |
+
+## Mitigation Opportunities
+
+1. 
+2. 
+3. 
+
+## Circuit Breaker / Timeout Notes
+
+- 
+
+## Fail-Fast / Limit Checks
+
+- 
+
+## Recommended Next Artifact
+
+- `.architecture/service-dependency-dag.mmd`
+- `.architecture/circuit-breaker-plan.md`
+- `.architecture/failure-mitigation-matrix.md`
+
+
+</TEMPLATE_SERVICE_FAILURE_REVIEW_MD>
+
+Task:
+
+Review the product-detail and checkout paths in the ecommerce-modernized example. Identify the highest-risk failure cascades and recommend graceful degradation behavior instead of all-or-nothing failure. Save reusable artifacts under .architecture if warranted.
+
+Input documents:
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/operations-and-incidents.md
+
+# Operations And Incidents
+
+## Current Operational Posture
+
+- There is no published service-tier map.
+- There is no live internal SLA dashboard shared between teams.
+- The company has templates for recovery and disaster recovery, but they are not consistently filled out.
+- No formal Game Day has been run for this system in the last 12 months.
+- Many operational decisions are made through Slack and tribal memory.
+
+## Recent Incidents
+
+### 2026-01-14: Pricing outage during catalog change
+
+- Trigger: schema change rolled out before all pricing readers were compatible
+- User impact: product-detail pages and checkout totals failed for 19 minutes
+- Observed weakness: the storefront treated missing pricing as fatal instead of degraded
+
+### 2026-02-03: Product images unavailable
+
+- Trigger: `image-service` VM suffered repeated disk read errors
+- User impact: broken product pages and lower conversion for 47 minutes
+- Observed weakness: image delivery had no real redundancy and no CDN fallback
+
+### 2026-02-26: Identity latency spike
+
+- Trigger: `identity-service` latency rose above 800 ms during a shared platform deployment
+- User impact: checkout timeouts and slow account-page loads
+- Observed weakness: customer-critical paths had no useful local cache or graceful timeout strategy
+
+## Known Monitoring Gaps
+
+- teams monitor infrastructure health more consistently than customer-visible user journeys
+- percentiles are discussed, but few explicit commitments are written down
+- the company can usually tell when a service is broken, but not always when the end-user journey is degraded
+
+## Recovery Confidence
+
+- database backups exist, but failover steps are documented unevenly
+- incident commanders know the key people, but the escalation chain is not always obvious to new responders
+- management wants a simple risk matrix because current risks are scattered across tickets and incident postmortems
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not read additional files.
+
+- Return only the final review.
+
+- If the skill would normally save an artifact, draft it inline or clearly name the artifact path in the response.

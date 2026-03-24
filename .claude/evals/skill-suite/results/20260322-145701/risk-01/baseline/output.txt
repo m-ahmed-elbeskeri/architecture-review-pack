@@ -1,0 +1,26 @@
+**Risk Matrix**
+- **1. `pricing-shipping-service` brittleness — 25/25**: Likelihood 5/5, Severity 5/5, owner `Commerce Core` + `Data Platform`; it already caused a 19-minute outage, breaks both `product-detail` and checkout, has no safe degraded mode, and is exposed to cross-team schema-change risk.
+- **2. `identity-service` latency on checkout — 20/25**: Likelihood 4/5, Severity 5/5, owner `Platform Identity` + `Commerce Core`; it already causes user-visible checkout timeouts, is shared across products, and has no useful cache or graceful timeout path.
+- **3. `image-service` single-VM delivery — 16/25**: Likelihood 4/5, Severity 4/5, owner `Commerce Experience`; it is a clear single point of failure, already failed for 47 minutes, and directly hurts conversion with no CDN fallback.
+- **4. Operational control gaps — 16/25**: Likelihood 4/5, Severity 4/5, owner `SRE` + all service teams; no service-tier map, no shared journey SLA view, weak runbook discipline, and no recent Game Day increase detection and recovery time for every incident above.
+- **5. `order-management` primary DB + split ownership — 15/25**: Likelihood 3/5, Severity 5/5, owner `Commerce Core` + `Data Platform`; single-primary writes plus uneven failover ownership threaten the most valuable transaction boundary.
+- **6. `recommendations-api` coupling — 8/25**: Likelihood 4/5, Severity 2/5; it is flaky, but this should be a bounded latency/degradation issue rather than a launch-blocking availability risk.
+
+**Biggest Offenders**
+- **Most urgent**: `pricing-shipping-service`
+- **Most business-critical cross-team dependency**: `identity-service`
+- **Most obvious infrastructure single point of failure**: `image-service`
+
+**Next Mitigation**
+- **Run a pricing-path hardening plan**: publish a versioned `catalog-api`/pricing contract, enforce backward-compatible schema rollouts, add last-known-good pricing for `product-detail` pages, make missing price degrade instead of fail, and put bounded timeout/circuit-breaker behavior in `checkout-api` so pricing failures fail fast and visibly rather than hanging the path.
+
+**Next Game Day**
+- **Simulate `identity-service` latency during checkout**: inject 800ms–2s latency and intermittent 5xxs during a mock shared-platform deploy, then verify journey-based alerts, cross-team escalation, timeout behavior, any local session/token cache, and whether checkout remains usable enough under partial identity degradation.
+
+**Best `.architecture` artifacts to save**
+- **`risk-matrix.md`**: ranked risks, scores, owners, mitigations, review cadence.
+- **`service-tier-map.md`**: tiering and SLO/SLA intent for checkout, browsing, recommendations, and reporting.
+- **`customer-journey-dependency-map.md`**: hot paths with blocking vs degradable dependencies.
+- **`ownership-and-escalation.md`**: clear service, database, platform, and incident-command ownership.
+- **`runbooks/checkout-and-product-detail-degradation.md`**: response steps for identity, pricing, and image failures.
+- **`gamedays/identity-latency-checkout.md`**: scenario, injects, dashboards, success criteria, and follow-up actions.

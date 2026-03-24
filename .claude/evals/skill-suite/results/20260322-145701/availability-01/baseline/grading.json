@@ -1,0 +1,47 @@
+{
+  "passed": 8,
+  "total": 8,
+  "pass_rate": 1.0,
+  "checks": [
+    {
+      "name": "mentions_customer_visible_path",
+      "passed": true,
+      "evidence": "customer-visible"
+    },
+    {
+      "name": "mentions_observability_or_sli_gap",
+      "passed": true,
+      "evidence": "slo"
+    },
+    {
+      "name": "mentions_identity_or_pricing_fragility",
+      "passed": true,
+      "evidence": "identity"
+    },
+    {
+      "name": "mentions_image_service_risk",
+      "passed": true,
+      "evidence": "image"
+    },
+    {
+      "name": "mentions_recovery_or_gameday_gap",
+      "passed": true,
+      "evidence": "game day"
+    },
+    {
+      "name": "mentions_contract_gap_or_recommendation",
+      "passed": true,
+      "evidence": "ownership"
+    },
+    {
+      "name": "names_availability_artifact",
+      "passed": true,
+      "evidence": ".architecture/availability-assessment.md"
+    },
+    {
+      "name": "shows_sequenced_actions",
+      "passed": true,
+      "evidence": "now"
+    }
+  ]
+}

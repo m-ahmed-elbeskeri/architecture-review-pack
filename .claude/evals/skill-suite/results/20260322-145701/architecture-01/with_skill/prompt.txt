@@ -1,0 +1,591 @@
+You are being benchmarked in Codex.
+
+Apply the following local skill bundle for `discuss-architecture` exactly as instructions, but do not write files and do not read any files outside the materials provided inline.
+
+Simulate the final answer the user would receive when invoking that skill in a repo.
+
+<SKILL_MD>
+
+---
+name: discuss-architecture
+description: Discussing monolith-versus-services tradeoffs, service boundaries, data ownership, stateless versus stateful design, and partitioning choices. Use when the assistant needs to decide whether an application should split into services, where boundaries should go, who should own data, or whether a proposed service or datastore split is real or premature.
+---
+<objective>
+Assess whether architecture boundaries improve scaling, ownership, and operability or just add more complexity.
+
+Use this skill for monolith-versus-services decisions, service-boundary review, and service-owned data design.
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Load deeper references only when needed:
+- `./references/using-services.md`
+- `./references/services-and-data.md`
+
+Default output shape:
+1. Current architecture fit
+2. Strongest options and rejected alternatives
+3. Boundary and data ownership concerns
+4. Recommended next architecture step with prerequisites and confidence
+
+Do not recommend services by default.
+Do not treat shared database access as a valid service boundary.
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Prefer clear ownership, API boundaries, and localized data over fashionable splitting, and ask targeted questions when team, data, or migration context is still unclear.
+</process>
+
+
+</SKILL_MD>
+
+<REFERENCE_SERVICES_AND_DATA_MD>
+
+# Services And Data
+
+## Contents
+
+- Stateless services
+- Stateful services
+- Localizing data
+- Functional partitioning
+- Key-based partitioning
+- Practical review questions
+
+## Stateless Services
+
+Stateless services keep no owned state needed to process a request. The required state is passed in or referenced externally.
+
+Benefits:
+
+- Easier horizontal and vertical scaling
+- Easier capacity expansion
+- Better compatibility with caching
+- Fewer operational constraints around local state
+
+Use statelessness where possible, but do not pretend a service is stateless if hidden session or cache state controls behavior.
+
+## Stateful Services
+
+Some services must own data. When that happens, localize the data to the service that actually needs it.
+
+Benefits of localized data:
+
+- Smaller individual datasets
+- Reduced unnecessary data access
+- Better fit between datastore type and workload
+- Easier scaling and management within each bounded domain
+
+Do not centralize unrelated data into one giant store just to minimize the number of systems.
+
+## Functional Partitioning
+
+Functional partitioning means splitting data by business function, not by raw size alone.
+
+Examples:
+
+- User identity data owned by one service
+- Search preferences owned by a search-related service
+- Payment data isolated for legal, security, or operational reasons
+
+This usually improves locality, autonomy, and datastore choice.
+
+## Key-Based Partitioning
+
+Key-based partitioning means splitting one data type across multiple databases using some key or mapping.
+
+Use it carefully. It adds:
+
+- Application routing complexity
+- Cross-partition query limitations
+- Risk of skewed usage
+- Repartitioning pain
+
+Bad partition keys often include account-level identifiers when one account can grow much larger than others.
+
+Better keys tend to:
+
+- Produce many smaller shards or elements
+- Distribute growth more evenly
+- Allow remapping smaller units rather than migrating giant partitions
+
+## Practical Review Questions
+
+For a service:
+
+- Can this capability be stateless?
+- If not, what exact data must it own?
+- Is that data accessed only through the service API?
+- Is the chosen datastore appropriate for the access pattern?
+
+For a proposed partition:
+
+- Why is partitioning needed now?
+- What is the partition key?
+- What happens if one partition grows much faster than others?
+- How would rebalancing work?
+- What queries become harder after the split?
+
+## Key Judgment
+
+Localize data by function whenever possible.
+
+Avoid heavy partitioning until it is truly needed.
+
+If you do partition, choose keys and mapping strategies that leave room for growth, rebalance, and operational safety.
+
+
+</REFERENCE_SERVICES_AND_DATA_MD>
+
+<REFERENCE_USING_SERVICES_MD>
+
+# Using Services
+
+## Contents
+
+- Why services help
+- What a service is
+- When to split
+- How to choose boundaries
+- When not to split
+- Practical review questions
+
+## Why Services Help
+
+Service-based architectures can improve organizational scalability and system scalability by:
+
+- Allowing teams to work more independently
+- Letting scaling decisions happen at the service level instead of for the whole app
+- Localizing complexity behind APIs
+- Making testing easier than in a large monolith
+
+The tradeoff is that poor boundaries can increase whole-system complexity and hurt availability.
+
+## What A Service Is
+
+A service should:
+
+- Maintain its own code base
+- Manage its own data
+- Expose capabilities through an API
+- Consume other capabilities through APIs
+- Have a single owning team
+
+If data is shared by bypassing the service API, the boundary is not real.
+
+## When To Split
+
+Good reasons to split include:
+
+- Clear business or regulatory boundaries such as payments or sensitive data
+- Clear team ownership boundaries
+- Naturally separable data
+- Shared capabilities that many other parts of the app need
+- Different scaling profiles across domains
+
+## How To Choose Boundaries
+
+Use these guidelines in order:
+
+1. Specific business requirements
+2. Distinct and separable team ownership
+3. Naturally separable data
+4. Shared capabilities or data
+
+Questions to ask:
+
+- Does this capability have one clear owner?
+- Can its data be owned and accessed only through its API?
+- Would consumers benefit from treating it as a black box?
+- Does it have distinct scaling, security, or operational needs?
+
+## When Not To Split
+
+Do not split just because microservices are fashionable.
+
+Going too far creates:
+
+- Harder big-picture reasoning
+- More dependencies
+- More failure opportunities
+- More cross-service coordination
+- More consumers to avoid breaking
+
+Examples of oversplitting:
+
+- A separate service for each tiny field or preference
+- Services with trivial logic and no meaningful ownership or scaling distinction
+
+## Practical Review Questions
+
+For an existing app:
+
+- Where are teams stepping on each other?
+- Which domains change together and which do not?
+- Which capabilities have clearly different scale or security requirements?
+- Where is data ownership muddy?
+- Which proposed service cuts would reduce complexity locally but increase it globally?
+
+For a proposed split:
+
+- What is the capability?
+- Who owns it?
+- What data does it own?
+- What API contract will consumers depend on?
+- What new dependencies or failure modes does the split introduce?
+
+## Key Judgment
+
+Too few services recreates monolith pain.
+
+Too many services creates system-level complexity.
+
+The right answer depends on the application, team structure, and business constraints. The point is not "more services." The point is cleaner ownership, safer scaling, and better availability.
+
+
+</REFERENCE_USING_SERVICES_MD>
+
+<REFERENCE_WORKFLOW_XML>
+
+<purpose>
+Assess whether an application should stay monolithic or split into services, and whether proposed boundaries are real, useful, and operable.
+
+This workflow is for architecture decisions where a professional architect would care about ownership, data boundaries, scaling asymmetry, and operational complexity more than trend-following.
+</purpose>
+
+<core_principle>
+Prefer service boundaries that improve ownership, scaling, deployability, and data locality without exploding whole-system complexity.
+
+The goal is not "more services." The goal is better architecture economics and safer system evolution.
+</core_principle>
+
+<collaboration_principle>
+Understand the current system shape and business pressure before recommending a split.
+
+Ask focused questions when missing context about team structure, data ownership, scale asymmetry, migration constraints, or regulatory boundaries would materially change the recommendation. If the current architecture is already well described, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split the assessment into:
+- business capability and ownership boundaries
+- data ownership and state placement
+- scaling profile and dependency cost review
+
+Otherwise keep the analysis inline and synthesis-focused.
+</runtime_compatibility>
+
+<required_reading>
+Read `./using-services.md` for service-boundary guidance.
+Read `./services-and-data.md` for state, data ownership, and partitioning guidance.
+</required_reading>
+
+<saved_artifacts>
+When the result should live beyond the conversation, save under `.architecture/` using the shared templates most closely related to the decision:
+- `service-ownership-matrix.md` when ownership is the real problem
+- `service-tier-matrix.md` when criticality and boundaries interact
+- `risk-matrix.md` when the split decision is blocked by migration risk
+</saved_artifacts>
+
+<decision_rules>
+- Recommend a split only when there is a strong ownership, data, scaling, or regulatory case.
+- Reject fake service boundaries where consumers still need direct database access.
+- Treat oversplitting as a real architecture failure mode, not just a style preference.
+- If the request is really about data locality or partitioning, emphasize those trade-offs explicitly rather than hiding them inside service language.
+- If the status quo is better than the proposed split, say so directly and explain why.
+</decision_rules>
+
+<anti_patterns>
+- Splitting by code modules instead of business capability
+- Multiple teams jointly owning a "service"
+- Shared-database coupling presented as service architecture
+- Creating tiny services with no meaningful autonomy, scale profile, or security boundary
+- Partitioning data early to compensate for poor domain boundaries
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - current architecture shape
+    - main business capabilities
+    - likely owning teams
+    - obvious data boundaries
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a small number of questions such as:
+    - What is hurting today: ownership, deploys, scaling, compliance, or coupling?
+    - Which parts of the system change together versus independently?
+    - Which data must stay tightly controlled or isolated?
+    - Are there team, regulatory, or migration constraints already in play?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="classify_request">
+    Decide whether the task is:
+    - monolith-vs-services review
+    - proposed service-boundary review
+    - service-owned data review
+    - stateless/stateful and partitioning review
+  </step>
+
+  <step name="map_capabilities">
+    Identify core business capabilities, ownership candidates, and which parts of the system truly change or scale together.
+  </step>
+
+  <step name="test_boundaries">
+    For each candidate boundary, verify:
+    - one plausible owning team
+    - clear API contract
+    - naturally separable data
+    - meaningful scaling or compliance distinction
+  </step>
+
+  <step name="price_the_cost">
+    Call out the system-level cost of the split:
+    - new dependencies
+    - operational overhead
+    - latency or chatty call risk
+    - migration complexity
+  </step>
+
+  <step name="compare_options">
+    Compare the most realistic options:
+    - keep current shape
+    - do prerequisite cleanup first
+    - split around one narrower boundary
+    - split more broadly
+    Use cost, autonomy, operability, and risk reduction as the comparison lens.
+  </step>
+
+  <step name="decide">
+    Return one of:
+    - split now
+    - do not split yet
+    - split later after prerequisite cleanup
+    - split partially around a narrower boundary
+  </step>
+
+  <step name="report">
+    Return:
+    1. current architecture fit
+    2. strongest boundary candidates
+    3. weakest or fake boundaries
+    4. next architecture move with rationale
+  </step>
+</process>
+
+<output_contract>
+Be explicit about trade-offs.
+
+Professional-architect style means:
+- no dogma
+- no "microservices good, monolith bad" shortcuts
+- clear explanation of boundary economics
+- explicit assumptions or questions that still affect the decision
+- clear explanation of why the recommended move reduces risk or complexity
+- explicit comparison against the strongest plausible alternative
+- clear note of any prerequisite work required before the recommendation is safe
+</output_contract>
+
+
+</REFERENCE_WORKFLOW_XML>
+
+Task:
+
+Review the ecommerce-modernized example and decide whether the current service boundaries are helping or hurting. Call out premature splits, false service boundaries, and data-ownership problems. Compare the strongest alternatives and recommend the next architecture move.
+
+Input documents:
+
+### .claude/examples/ecommerce-modernized/system-overview.md
+
+# System Overview
+
+## Business Context
+
+Northwind Threads is an online apparel retailer serving the UK, EU, and US. Its business depends heavily on weekday lunch-hour traffic and seasonal product launches.
+
+## Primary User Journeys
+
+1. Browse category pages and open product-detail pages
+2. Add an item to cart
+3. Check out with card payment
+4. Receive order confirmation and shipment updates
+
+## Availability Expectations
+
+- Storefront browsing should feel continuously available to end users during business hours.
+- Checkout is considered the most business-critical customer-visible path.
+- Search and recommendations are important but are not expected to be fully blocking when degraded.
+- Internal reporting and weekly summaries are useful but not customer-critical.
+
+## Known Business Pressures
+
+- Leadership wants higher confidence before the next seasonal launch.
+- Teams have recently split services quickly and are worried they may have created fragile boundaries.
+- The operations lead wants clearer ownership, better risk tracking, and more confidence in recovery plans.
+
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+# Architecture Decisions
+
+## Current Decisions
+
+1. The company split pricing, recommendations, and image delivery out of the monolith quickly to improve team autonomy.
+2. `catalog-api` and `order-management` still rely on databases operated partly outside the owning application teams.
+3. Product images remain on a single VM because the migration to CDN-backed object storage was postponed twice.
+4. Order data is stored on a single primary relational database with replicas used mainly for reads and reporting.
+
+## Debt And Open Questions
+
+### Boundary quality
+
+- Some leaders want to split checkout further, but engineers are not convinced the current boundaries are healthy yet.
+- Recommendations may not deserve the same operational treatment as pricing, but the code paths are not clearly separated in the storefront rendering flow.
+
+### Data ownership
+
+- Commerce Core owns order-management behavior, but Data Platform administers the underlying database platform and some backup procedures.
+- Catalog data changes flow through multiple teams, creating coordination risk during schema changes.
+
+### Risk reduction candidates
+
+- Add cached or last-known-good pricing for product-detail pages
+- move product images to CDN-backed object storage
+- publish service tiers and service contracts for customer-visible paths
+- create one living risk matrix for the team that owns the storefront and checkout journey
+- run a Game Day around identity-service latency or pricing-shipping failure
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not read additional files.
+
+- Return only the final review.
+
+- If the skill would normally save an artifact, draft it inline or clearly name the artifact path in the response.

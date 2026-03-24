@@ -1,0 +1,26 @@
+**Current Architecture Fit**
+- **Overall**: Current boundaries are net hurting the customer-critical paths; the system is service-shaped, but several splits add synchronous failure points faster than they add autonomy.
+- **Healthy Boundaries**: `warehouse-fulfillment` and `weekly-reporting` are good separations because they have different criticality, cadence, and can work asynchronously.
+- **Plausible Boundary**: `identity-service` is justified as a shared company capability, but its current request-time coupling into storefront and checkout is too expensive.
+- **Primary Misfit**: Product detail and checkout each depend on too many hot-path services, so non-critical or weakly-owned capabilities now reduce availability of core journeys.
+
+**Strongest Options and Rejected Alternatives**
+- **Best Option**: Do not split further yet; keep the major capability boundaries, but narrow the runtime path to a few real dependencies and harden degraded behavior before the seasonal launch.
+- **Second-Best Option**: Selectively collapse weak runtime boundaries, especially `permission-service` into identity claims/local policy evaluation, and possibly fold pricing back into Commerce Core if it cannot become a truly owned quote/pricing capability.
+- **Rejected**: Splitting checkout further is the wrong move now; it would increase coordination, latency, and failure modes on the most business-critical flow.
+- **Rejected**: A full rollback to one monolith also overcorrects; some separations are real and useful, but the weak ones should be demoted or redesigned rather than multiplied.
+
+**Boundary And Data Ownership Concerns**
+- **Premature Split**: `recommendations-api` should be optional, but it currently behaves like a blocking dependency; that is a bad boundary for a degradable capability.
+- **False Boundary**: `image-service` is a single-VM attached-disk delivery path, which is really an infrastructure stopgap, not a strong service boundary; it belongs on CDN-backed object storage.
+- **Weak Boundary**: `permission-service` looks over-split from `identity-service`; same owning team, same hot paths, and no evidence here of independent scaling or isolation that justifies a separate synchronous hop.
+- **Salvageable Boundary**: `pricing-shipping-service` could be real, but today it behaves like a fragile aggregator over `catalog-api` and shipping-rate data; if it does not own its pricing/quote model and resilience strategy, it should not be mandatory in every critical request.
+- **Data Ownership Problem**: `catalog-api` and `order-management` are not fully real service boundaries yet because code ownership, storage operations, backup/recovery responsibility, schema change coordination, and incident routing are split across teams.
+
+**Recommended Next Step**
+- **Decision**: `split later after prerequisite cleanup`; the right move is boundary cleanup and ownership repair, not more decomposition.
+- **Immediate Changes**: Make `recommendations-api` non-blocking, move images to CDN/object storage, add cached or last-known-good pricing for product pages, and remove synchronous `permission-service` hops from checkout/storefront where claims or cached policy can work.
+- **Ownership Prerequisite**: For `catalog-api` and `order-management`, assign one accountable team for schema decisions, recovery requirements, and operational ownership; platform can run database infrastructure, but should not co-own the domain boundary.
+- **Risk Prerequisite**: Publish service tiers/contracts for storefront and checkout, then run a Game Day for `identity-service` latency and `pricing-shipping-service` failure.
+- **Confidence**: Medium-high; the evidence strongly supports “no more services yet,” with the main uncertainty being whether pricing or permissions have cross-product or regulatory needs that justify separate control planes.
+- **Artifact Path**: Capture this decision and the launch-facing dependency risks in `.architecture/risk-matrix.md`.

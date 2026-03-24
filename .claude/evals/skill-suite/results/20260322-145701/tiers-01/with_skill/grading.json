@@ -1,0 +1,37 @@
+{
+  "passed": 6,
+  "total": 6,
+  "pass_rate": 1.0,
+  "checks": [
+    {
+      "name": "mentions_checkout_or_order_acceptance_tier1",
+      "passed": true,
+      "evidence": "checkout"
+    },
+    {
+      "name": "mentions_identity_or_pricing_as_tier1_dependency",
+      "passed": true,
+      "evidence": "identity"
+    },
+    {
+      "name": "mentions_recommendations_lower_than_checkout",
+      "passed": true,
+      "evidence": "recommendations"
+    },
+    {
+      "name": "mentions_graceful_handling_requirement",
+      "passed": true,
+      "evidence": "graceful degradation"
+    },
+    {
+      "name": "mentions_response_urgency_or_escalation",
+      "passed": true,
+      "evidence": "response urgency"
+    },
+    {
+      "name": "names_tier_artifact",
+      "passed": true,
+      "evidence": "service-tier-matrix.md"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "passed": 4,
+  "total": 6,
+  "pass_rate": 0.6667,
+  "checks": [
+    {
+      "name": "mentions_likelihood_and_severity",
+      "passed": true,
+      "evidence": "likelihood, severity"
+    },
+    {
+      "name": "mentions_pricing_identity_or_image_risks",
+      "passed": true,
+      "evidence": "pricing"
+    },
+    {
+      "name": "mentions_fix_vs_mitigate_distinction",
+      "passed": false,
+      "evidence": ""
+    },
+    {
+      "name": "mentions_game_day",
+      "passed": true,
+      "evidence": "game day"
+    },
+    {
+      "name": "mentions_recovery_confidence",
+      "passed": false,
+      "evidence": ""
+    },
+    {
+      "name": "names_risk_artifact",
+      "passed": true,
+      "evidence": "risk-matrix.md"
+    }
+  ]
+}

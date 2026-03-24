@@ -6,6 +6,9 @@ They are not the live outputs. Live artifacts should be written to repo-root `.a
 
 ## Template to Skill Mapping
 
+### `architect`
+- `architecture-workboard.md`
+
 ### `assess-availability`
 - `availability-assessment.md`
 

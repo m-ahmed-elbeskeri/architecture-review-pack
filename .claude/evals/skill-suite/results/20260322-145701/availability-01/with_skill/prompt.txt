@@ -1,0 +1,1220 @@
+You are being benchmarked in Codex.
+
+Apply the following local skill bundle for `assess-availability` exactly as instructions, but do not write files and do not read any files outside the materials provided inline.
+
+Simulate the final answer the user would receive when invoking that skill in a repo.
+
+<SKILL_MD>
+
+---
+name: assess-availability
+description: Assessing system availability end to end by measuring uptime expectations, identifying customer-visible failure risks, reviewing resilience, dependency behavior, observability, tiers, service contracts, and risk posture, and producing a reusable availability assessment report under .architecture. Use when the assistant needs to evaluate how available a service or application really is and what to improve next.
+---
+<objective>
+Assess actual availability posture, flag the largest availability risks, and produce a reusable architecture report.
+
+This skill is the architect-facing availability orchestrator. It should measure what can be measured, delegate to specialist reviewers when helpful, synthesize their findings, and save the result under `.architecture/availability-assessment.md` when the assessment should remain reusable.
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Use `./scripts/availability_math.py` when percentages, outage budgets, node counts, or survival math matter.
+
+Relevant specialist subagents already exist in `.claude/agents/`:
+- `availability-observability-reviewer`
+- `availability-resiliency-reviewer`
+- `availability-service-failure-reviewer`
+- `availability-service-tier-reviewer`
+- `availability-sla-reviewer`
+- `availability-risk-reviewer`
+
+Default saved artifact:
+- `.architecture/availability-assessment.md`
+
+Service contracts are helpful but not required.
+If critical services do not yet have explicit contracts, continue the availability review and call that out early as an improvement that would sharpen ownership, commitments, and recovery confidence.
+
+Only when no explicit contract is present for the customer-critical service or path in scope, say this plainly to the user in your own words before the main review begins:
+- service contracts are recommended for customer-critical services because they make ownership, commitments, and escalation clearer
+- they are not required for an availability review
+- the assessment will continue either way and will flag missing contracts where relevant
+
+If a usable service contract already exists, skip that opening note and proceed directly.
+
+Default output shape:
+1. Availability snapshot
+2. Evidence, inferences, and important unknowns
+3. Highest-risk findings
+4. Contract and ownership gaps that should be formalized
+5. Recommended improvements by now / next / later
+6. Saved artifact path
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Prefer a concise executive-level synthesis, but ask focused discovery questions when missing context would materially change the assessment. Use the specialist reviewers when the system is broad enough that a single inline pass would miss important dimensions.
+</process>
+
+
+</SKILL_MD>
+
+<REFERENCE_FAILURE_MODES_AND_FOCUSES_MD>
+
+# Failure Modes And Focuses
+
+## Contents
+
+- Availability vs. reliability
+- Common causes of poor availability
+- Five focuses for improvement
+- Canonical examples
+
+## Availability Vs. Reliability
+
+Keep the distinction sharp:
+
+- Reliability: the system performs intended operations without mistakes.
+- Availability: the system is operational when needed and responds in time.
+
+Examples:
+
+- Returning `6` for `2 + 3` is a reliability problem.
+- Returning nothing for `2 + 3` is an availability problem.
+
+## Common Causes Of Poor Availability
+
+Look for these classes first:
+
+- Resource exhaustion from more users, more data, or slower dependencies
+- Unplanned last-minute changes introduced to handle load
+- Too many moving parts and unsafe interactions between teams or services
+- Outside dependencies that are treated as always-on
+- Technical debt that makes changes and diagnosis harder
+
+## Five Focuses For Improvement
+
+### 1. Build With Failure In Mind
+
+Assume every dependency can fail.
+
+Use patterns such as:
+
+- Timeouts
+- Retries with limits
+- Circuit breakers
+- Error handling close to the failing component
+- Graceful degradation for noncritical features
+
+### 2. Always Think About Scaling
+
+Build for tomorrow's traffic, not today's.
+
+Inspect:
+
+- Database growth limits
+- Statelessness and horizontal scaling paths
+- Routing and session affinity assumptions
+- CDN use for static content
+- "Dynamic" content that can become static or edge-served
+
+### 3. Mitigate Risk
+
+List known risks, then define what the system should do when each one happens.
+
+Risk management questions:
+
+- What can fail?
+- What is the blast radius?
+- What will the customer experience?
+- What fallback keeps the core journey alive?
+- What recovery action shortens the outage?
+
+### 4. Monitor Availability
+
+Measure from both inside and outside the system.
+
+Useful layers:
+
+- Server or host health
+- Configuration change tracking
+- Application performance monitoring
+- Synthetic testing
+- Alerting tied to ownership
+
+### 5. Respond In A Predictable And Defined Way
+
+Prepare runbooks before the outage.
+
+Runbooks should include:
+
+- Service owner
+- First checks
+- Known remedies
+- Rollback path
+- Escalation contacts
+- Follow-up diagnostics
+
+## Canonical Examples
+
+### Minor Dependency, Major Outage
+
+A third-party user-icon service fails. The page assumes the icon will always render, so the whole application fails. The lesson: optional dependencies still need explicit failure handling.
+
+### Search Failure With Fallback Merchandising
+
+An online store loses its search engine. Instead of serving a hard error, it can show an apology, popular products, and an incentive to return. The lesson: graceful degradation can preserve customer value even during partial failure.
+
+
+</REFERENCE_FAILURE_MODES_AND_FOCUSES_MD>
+
+<REFERENCE_METRICS_AND_TARGETS_MD>
+
+# Metrics And Targets
+
+## Contents
+
+- Core formula
+- Worked examples
+- Interpreting the nines
+- Target-setting guidance
+
+## Core Formula
+
+Use availability as the percent of time the system is accessible for use during a defined period:
+
+`availability = (total_time - downtime) / total_time`
+
+Apply the same unit to both values.
+
+Rules:
+
+- Count planned outages unless the contract explicitly excludes them.
+- Report the observation window.
+- Report both percent and absolute downtime.
+- Prefer customer-visible availability over internal host uptime when the user does not specify.
+
+## Worked Examples
+
+Example: 30-day month with 37 minutes down and 15 minutes down.
+
+- Total downtime: 52 minutes = 3,120 seconds
+- Total time: 30 x 86,400 = 2,592,000 seconds
+- Availability: `(2,592,000 - 3,120) / 2,592,000 = 0.998795`
+- Percent: `99.8795%`
+
+Example: Weekly planned maintenance of 2 hours with no unplanned failures.
+
+- Total time per week: 168 hours
+- Downtime: 2 hours
+- Availability: `(168 - 2) / 168 = 0.988095...`
+- Percent: about `98.8%`
+
+## Interpreting The Nines
+
+Typical monthly outage budgets for a 30-day month:
+
+- 99%: about 432 minutes
+- 99.9%: about 43 minutes
+- 99.99%: about 4 minutes
+- 99.999%: about 26 seconds
+- 99.9999%: about 2.6 seconds
+
+Use these as rough budgeting tools, not universal business requirements.
+
+## Target-Setting Guidance
+
+Choose targets by combining:
+
+- Customer tolerance for downtime
+- Business cost of outages
+- Contractual promises
+- Recovery maturity
+- Operational cost of reaching the next tier
+
+Frame targets explicitly:
+
+- Current observed availability
+- Target availability
+- Allowed downtime for the chosen period
+- Gap to close
+- Highest-confidence changes that can close that gap
+
+
+</REFERENCE_METRICS_AND_TARGETS_MD>
+
+<REFERENCE_TWO_MISTAKES_HIGH_MD>
+
+# Two Mistakes High
+
+## Contents
+
+- Core idea
+- Scenario patterns
+- Review heuristics
+- Key takeaway
+
+## Core Idea
+
+"Two mistakes high" means leaving enough room to recover from a mistake even if another mistake happens during the recovery.
+
+In application terms:
+
+- A recovery plan is not good enough if it fails under stress.
+- Redundancy is not real if one failure plus one correlated problem still causes outage.
+- Backup systems must be treated like production because they exist to absorb production failure.
+
+## Scenario Patterns
+
+### 1. Node Capacity And Single Failure
+
+If a service needs 1,000 requests per second and each node can handle 300, the minimum healthy capacity is:
+
+- `ceil(1000 / 300) = 4` working nodes
+
+But 4 nodes is not enough to survive one node loss at peak load:
+
+- `1000 / 3 = 333.33` requests per second per remaining node
+
+To survive one unavailable node, provision 5 total nodes so 4 can still carry the peak load.
+
+### 2. Upgrades During Normal Operation
+
+Five total nodes can handle:
+
+- One node unavailable for maintenance
+- Or one node failed
+
+But not both at once.
+
+To survive one node failure while another node is down for a rolling deploy, provision 6 total nodes.
+
+Lesson: maintenance and failure are often correlated rather than independent.
+
+### 3. Data Center Redundancy
+
+Let:
+
+- `min_working_nodes = ceil(total_requests / requests_per_node)`
+- `nodes_per_data_center = ceil(min_working_nodes / (data_centers - failed_data_centers_to_survive))`
+- `total_nodes = nodes_per_data_center * data_centers`
+
+For 10,000 requests per second, 300 requests per second per node, and 4 data centers:
+
+- `min_working_nodes = 34`
+- `nodes_per_data_center = ceil(34 / 3) = 12`
+- `total_nodes = 48`
+
+Forty nodes across four data centers sounds redundant, but it is not enough to survive the loss of one full data center.
+
+### 4. Hidden Shared Failure Types
+
+Redundant nodes can still fail together if they share:
+
+- Rack
+- Power supply
+- Network path
+- Region
+- Control plane
+- Stateful dependency
+
+Always inspect physical and logical failure domains.
+
+### 5. Failure Loops
+
+A backup plan can fail if the outage blocks the path required to use the backup.
+
+Example pattern:
+
+- The system is down
+- The recovery process depends on the same failed system or a closely related one
+- Recovery cannot start, or starting it worsens the outage
+
+## Review Heuristics
+
+- Treat backup and replica systems as production.
+- Check whether recovery mechanisms themselves have drifted.
+- Look for correlated failures during deploys and maintenance.
+- Verify that redundancy assumptions hold under realistic traffic.
+- Verify that shared dependencies do not collapse supposedly independent backups.
+- Ask whether the outage disables the very tools required to fix it.
+
+## Key Takeaway
+
+Do not stop at "we have a backup" or "we have multiple nodes."
+
+Ask:
+
+1. Can we recover from the first problem?
+2. Can we still recover if something else goes wrong during that recovery?
+
+If not, the system is not two mistakes high.
+
+
+</REFERENCE_TWO_MISTAKES_HIGH_MD>
+
+<REFERENCE_WORKFLOW_XML>
+
+<purpose>
+Assess real availability posture for a service or application and produce a reusable report under `.architecture/`.
+
+This workflow is for professional software-architecture review. It should not stop at uptime math. It should combine measurement, failure behavior, resilience, observability, service criticality, trust assumptions, and risk posture into one coherent availability assessment.
+</purpose>
+
+<core_principle>
+Availability is a system property, not a single metric.
+
+The orchestrator should stay lean: measure what can be measured directly, delegate deeper domain checks to specialist reviewers when useful, then synthesize the result into one architect-grade assessment.
+</core_principle>
+
+<collaboration_principle>
+Understand the system before judging it.
+
+Ask a small number of focused questions when missing context about customer paths, traffic, topology, ownership, incidents, or recovery posture would materially change the assessment. If the prompt and repository already provide enough evidence, proceed without forcing a discovery round.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel or broader review, delegate targeted checks to the specialist reviewers in `.claude/agents/`.
+
+Recommended specialist split:
+- `availability-observability-reviewer` for monitoring, SLIs, synthetics, and alert quality
+- `availability-resiliency-reviewer` for redundancy, failure domains, and recovery depth
+- `availability-service-failure-reviewer` for dependency DAGs, graceful degradation, and cascade control
+- `availability-service-tier-reviewer` for service criticality and dependency importance
+- `availability-ownership-reviewer` and `availability-sla-reviewer` when ownership and service commitments both need review
+- `availability-risk-reviewer` for risk matrix and mitigation posture
+
+If subagent spawning is unavailable or unnecessary, perform the assessment inline using the same dimensions.
+</runtime_compatibility>
+
+<required_reading>
+Read these sources at the start of a substantial assessment:
+- `./metrics-and-targets.md`
+- `./failure-modes-and-focuses.md`
+- `./two-mistakes-high.md`
+
+Load these only when relevant to the scope:
+- `../../assess-services/references/dealing-with-service-failures.md`
+- `../../assess-service-tiers/references/service-tiers.md`
+- `../../service-contract/references/service-ownership-stosa.md`
+- `../../service-contract/references/service-level-agreements.md`
+- `../../risk-management/references/using-risk-management.md`
+- `../../risk-management/references/game-days.md`
+- `../../risk-management/references/building-systems-with-reduced-risk.md`
+</required_reading>
+
+<saved_artifacts>
+Default reusable output:
+- `.architecture/availability-assessment.md`
+
+Use additional shared templates only when they materially improve reuse:
+- `service-dependency-dag.mmd` for complex dependency topology
+- `dependency-criticality-review.md` for tier-sensitive dependency handling
+- `service-contract.yaml` and `service-contract-report.md` for ownership and commitment review
+- `risk-matrix.md` for ongoing risk tracking
+- `game-day-plan.md` for recovery-plan validation work
+- `reduced-risk-review.md` for proactive design hardening
+</saved_artifacts>
+
+<available_agent_types>
+Preferred specialist reviewers already available in `.claude/agents/`:
+- availability-observability-reviewer
+- availability-resiliency-reviewer
+- availability-service-failure-reviewer
+- availability-service-tier-reviewer
+- availability-sla-reviewer
+- availability-risk-reviewer
+</available_agent_types>
+
+<decision_rules>
+- Use `../scripts/availability_math.py` whenever the question involves percentages, budgets, node counts, or failure-domain sizing.
+- If the review spans more than one major dimension, produce or update `.architecture/availability-assessment.md`.
+- Do not require a completed service contract before assessing availability; treat missing contracts as an availability-relevant gap, not a blocker.
+- If customer-critical services lack explicit owners, commitments, or support paths, recommend creating `service-contract` artifacts early in the action list.
+- If a lower-tier or low-value dependency can take down a critical path, flag it prominently.
+- If recovery only works in ideal conditions, classify that as a material availability weakness.
+- If commitments exist but are not monitored, treat that as a trust and operability gap.
+- If a recovery plan exists but has not been exercised, treat it as lower-confidence evidence.
+- If the architecture relies on apparent redundancy with shared hidden dependencies, flag false independence.
+- Prefer two to four high-leverage actions over a long undifferentiated backlog.
+- If there are multiple credible improvement paths, compare them explicitly before recommending one.
+</decision_rules>
+
+<anti_patterns>
+- Treating host uptime as equivalent to customer-visible availability
+- Reporting availability without downtime context or observation window
+- Calling a system resilient without checking maintenance-time or correlated failures
+- Letting optional dependencies block core journeys
+- Trusting undocumented SLAs or ownership assumptions
+- Producing a long finding list without prioritization
+- Treating a written disaster plan as equivalent to a rehearsed one
+- Ignoring operational standardization and self-repair when assessing availability
+</anti_patterns>
+
+<process>
+  <step name="opening_advisory">
+    First determine whether an explicit contract already exists for the service or critical path in scope.
+    Treat any of these as sufficient evidence of an existing contract layer:
+    - `service-contract.yaml`
+    - `service-contract-report.md`
+    - `service-contract-matrix.md`
+    - equivalent repo documentation that clearly defines accountable ownership, primary consumers, commitments, and escalation
+
+    Before deep review, tell the user up front:
+    - service contracts are recommended for customer-critical services because they clarify accountable ownership, consumer expectations, and escalation
+    - they are not a prerequisite for the availability assessment
+    - the assessment will continue either way and missing contracts will be flagged where they materially affect availability confidence
+
+    Only give this opening note when that contract layer is missing or clearly incomplete.
+    If a usable contract already exists, skip the note and proceed directly.
+  </step>
+
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - system or service in scope
+    - customer-critical path
+    - known scale or availability targets
+    - known dependencies, ownership, and environments
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is still missing, ask a short set of targeted questions such as:
+    - What are the top customer-visible journeys?
+    - What uptime or latency target matters here?
+    - What are the key dependencies or failure domains?
+    - What recent incidents or pain points are driving the review?
+    - Which recovery plans exist today, and have they been exercised?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="classify_scope">
+    Determine whether the assessment is:
+    - quick availability check
+    - architecture review of one service
+    - broad system availability review
+    - report-producing assessment intended to live under `.architecture/`
+  </step>
+
+  <step name="measure_baseline">
+    Use direct math and available evidence to establish:
+    - current or implied availability
+    - outage budget or target gap
+    - obvious resilience sizing assumptions
+  </step>
+
+  <step name="select_review_dimensions">
+    Choose which dimensions need deeper review:
+    - observability
+    - resilience and two-mistakes-high depth
+    - service-failure handling
+    - service criticality and tiers
+    - service contracts and dependency trust when present, or contract gaps when absent
+    - risk matrix posture
+    - Game Day and recovery-plan rehearsal
+    - proactive reduced-risk design posture
+  </step>
+
+  <step name="check_contract_readiness">
+    For customer-critical services, determine whether explicit contracts already exist for:
+    - accountable ownership
+    - primary consumers
+    - measurable commitments
+    - support and escalation model
+
+    If they do not, keep going with the availability assessment and surface that missing contract layer near the top of the findings.
+  </step>
+
+  <step name="delegate_or_inline">
+    If the scope is broad and subagents are available, delegate each selected dimension to the appropriate specialist reviewer.
+    Otherwise review those dimensions inline.
+  </step>
+
+  <step name="synthesize">
+    Merge findings into one architect-level assessment:
+    - what is measured
+    - what is assumed
+    - what is broken or weak
+    - where missing service contracts are making availability harder to reason about
+    - what improvement has the best leverage
+    - what still needs confirmation from the user or team
+  </step>
+
+  <step name="compare_options">
+    When more than one reasonable improvement path exists, compare the leading options in terms of:
+    - customer impact reduction
+    - implementation effort
+    - operational complexity added
+    - confidence level
+  </step>
+
+  <step name="sequence_actions">
+    Separate recommendations into:
+    - now
+    - next
+    - later or track
+    so the output can guide planning instead of just describing problems.
+  </step>
+
+  <step name="save_report">
+    If the review should remain reusable, create or update `.architecture/availability-assessment.md` using the shared template and include:
+    - scope
+    - current availability picture
+    - major findings
+    - recommended next actions
+    - linked supporting artifacts where relevant
+  </step>
+
+  <step name="report">
+    Return:
+    1. availability snapshot
+    2. highest-risk findings
+    3. contract and ownership gaps worth formalizing
+    4. recommended improvements
+    5. saved artifact path
+  </step>
+</process>
+
+<output_contract>
+The result should be useful to a professional software architect.
+
+That means:
+- prioritize findings
+- separate evidence from inference
+- connect issues to customer-visible impact
+- avoid generic best-practice dumping
+- surface key assumptions and open questions when certainty is limited
+- compare credible options when the path is not obvious
+- end with a small number of high-leverage next actions
+- state confidence level where major unknowns remain
+</output_contract>
+
+
+</REFERENCE_WORKFLOW_XML>
+
+<SCRIPT_AVAILABILITY_MATH_PY>
+
+#!/usr/bin/env python3
+"""Availability and outage-budget helper for the assess-availability skill."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from decimal import Decimal, InvalidOperation
+from typing import Iterable
+
+SECONDS_PER_DAY = 86_400
+SECONDS_PER_HOUR = 3_600
+SECONDS_PER_MINUTE = 60
+
+
+def parse_duration(value: str) -> float:
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([smhdSMHD])\s*", value)
+    if not match:
+        raise argparse.ArgumentTypeError(
+            f"Invalid duration '{value}'. Use forms like 26s, 15m, 2h, or 1.5d."
+        )
+    amount = float(match.group(1))
+    unit = match.group(2).lower()
+    multipliers = {
+        "s": 1,
+        "m": SECONDS_PER_MINUTE,
+        "h": SECONDS_PER_HOUR,
+        "d": SECONDS_PER_DAY,
+    }
+    return amount * multipliers[unit]
+
+
+def format_duration(seconds: float) -> str:
+    if seconds < 1:
+        return f"{seconds:.3f}s"
+    if seconds < SECONDS_PER_MINUTE:
+        return f"{seconds:.1f}s"
+    if seconds < SECONDS_PER_HOUR:
+        return f"{seconds / SECONDS_PER_MINUTE:.2f}m"
+    if seconds < SECONDS_PER_DAY:
+        return f"{seconds / SECONDS_PER_HOUR:.2f}h"
+    return f"{seconds / SECONDS_PER_DAY:.2f}d"
+
+
+def period_seconds(period: str, days: float | None) -> float:
+    presets = {
+        "day": SECONDS_PER_DAY,
+        "week": 7 * SECONDS_PER_DAY,
+        "month": 30 * SECONDS_PER_DAY,
+        "year": 365 * SECONDS_PER_DAY,
+    }
+    if period == "custom":
+        if days is None:
+            raise argparse.ArgumentTypeError("--days is required when --period custom is used.")
+        return days * SECONDS_PER_DAY
+    return presets[period]
+
+
+def validate_percentage(value: float) -> float:
+    if value < 0 or value > 100:
+        raise argparse.ArgumentTypeError("Availability percentages must be between 0 and 100.")
+    return value
+
+
+def cmd_from_downtime(args: argparse.Namespace) -> dict[str, float]:
+    total = period_seconds(args.period, args.days)
+    downtime = sum(args.downtime)
+    availability_fraction = max(0.0, (total - downtime) / total)
+    return {
+        "period_seconds": total,
+        "downtime_seconds": downtime,
+        "availability_fraction": availability_fraction,
+        "availability_percent": availability_fraction * 100,
+    }
+
+
+def cmd_budget(args: argparse.Namespace) -> dict[str, float]:
+    total = period_seconds(args.period, args.days)
+    availability_percent = validate_percentage(args.availability)
+    availability_fraction = availability_percent / 100.0
+    downtime = total * (1.0 - availability_fraction)
+    return {
+        "period_seconds": total,
+        "target_availability_percent": availability_percent,
+        "allowed_downtime_seconds": downtime,
+    }
+
+
+def percentile_to_nines(availability_percent: float) -> float | int:
+    try:
+        fraction = Decimal(str(validate_percentage(availability_percent))) / Decimal("100")
+    except (InvalidOperation, argparse.ArgumentTypeError) as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+    if fraction >= Decimal("1"):
+        return math.inf
+    remaining = Decimal("1") - fraction
+    if remaining <= 0:
+        return math.inf
+    count = 0
+    threshold = Decimal("0.1")
+    while remaining <= threshold:
+        count += 1
+        threshold /= Decimal("10")
+    return count
+
+
+def cmd_nines(args: argparse.Namespace) -> dict[str, float | int]:
+    availability_percent = validate_percentage(args.availability)
+    count = percentile_to_nines(availability_percent)
+    return {
+        "availability_percent": availability_percent,
+        "nines": count,
+    }
+
+
+def validate_positive(value: float, label: str) -> float:
+    if value <= 0:
+        raise argparse.ArgumentTypeError(f"{label} must be greater than 0.")
+    return value
+
+
+def cmd_nodes(args: argparse.Namespace) -> dict[str, float | int]:
+    request_rate = validate_positive(args.request_rate, "Request rate")
+    per_node = validate_positive(args.per_node, "Per-node capacity")
+    unavailable = args.unavailable
+    if unavailable < 0:
+        raise argparse.ArgumentTypeError("Unavailable nodes must be 0 or greater.")
+    min_working_nodes = int(math.ceil(request_rate / per_node))
+    total_nodes = min_working_nodes + unavailable
+    return {
+        "request_rate": request_rate,
+        "per_node_capacity": per_node,
+        "min_working_nodes": min_working_nodes,
+        "survive_unavailable_nodes": unavailable,
+        "total_nodes_required": total_nodes,
+    }
+
+
+def cmd_multi_dc(args: argparse.Namespace) -> dict[str, float | int]:
+    request_rate = validate_positive(args.request_rate, "Request rate")
+    per_node = validate_positive(args.per_node, "Per-node capacity")
+    data_centers = args.data_centers
+    failed_data_centers = args.failed_data_centers
+    if data_centers <= 0:
+        raise argparse.ArgumentTypeError("Data centers must be greater than 0.")
+    if failed_data_centers < 0:
+        raise argparse.ArgumentTypeError("Failed data centers must be 0 or greater.")
+    remaining_data_centers = data_centers - failed_data_centers
+    if remaining_data_centers <= 0:
+        raise argparse.ArgumentTypeError("Remaining data centers must be at least 1.")
+    min_working_nodes = int(math.ceil(request_rate / per_node))
+    nodes_per_data_center = int(math.ceil(min_working_nodes / remaining_data_centers))
+    total_nodes = nodes_per_data_center * data_centers
+    return {
+        "request_rate": request_rate,
+        "per_node_capacity": per_node,
+        "data_centers": data_centers,
+        "failed_data_centers_to_survive": failed_data_centers,
+        "min_working_nodes": min_working_nodes,
+        "nodes_per_data_center": nodes_per_data_center,
+        "total_nodes_required": total_nodes,
+    }
+
+
+def emit(result: dict[str, float | int], as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
+
+    if "availability_percent" in result and "downtime_seconds" in result:
+        print(f"Availability: {result['availability_percent']:.6f}%")
+        print(f"Downtime: {format_duration(float(result['downtime_seconds']))}")
+        print(f"Period: {format_duration(float(result['period_seconds']))}")
+        return 0
+
+    if "allowed_downtime_seconds" in result:
+        print(f"Target availability: {result['target_availability_percent']:.6f}%")
+        print(f"Allowed downtime: {format_duration(float(result['allowed_downtime_seconds']))}")
+        print(f"Period: {format_duration(float(result['period_seconds']))}")
+        return 0
+
+    if "nines" in result:
+        nines = result["nines"]
+        nines_label = "infinite" if nines == math.inf else str(nines)
+        print(f"Availability: {result['availability_percent']:.6f}%")
+        print(f"Approximate nines: {nines_label}")
+        return 0
+
+    if "min_working_nodes" in result and "survive_unavailable_nodes" in result:
+        print(f"Minimum working nodes: {result['min_working_nodes']}")
+        print(f"Unavailable nodes to survive: {result['survive_unavailable_nodes']}")
+        print(f"Total nodes required: {result['total_nodes_required']}")
+        return 0
+
+    if "nodes_per_data_center" in result:
+        print(f"Minimum working nodes: {result['min_working_nodes']}")
+        print(f"Data centers: {result['data_centers']}")
+        print(f"Failed data centers to survive: {result['failed_data_centers_to_survive']}")
+        print(f"Nodes per data center: {result['nodes_per_data_center']}")
+        print(f"Total nodes required: {result['total_nodes_required']}")
+        return 0
+
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+def add_common_period_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--period",
+        choices=["day", "week", "month", "year", "custom"],
+        default="month",
+        help="Observation window. Month uses 30 days and year uses 365 days.",
+    )
+    parser.add_argument(
+        "--days",
+        type=float,
+        help="Custom period length in days. Required when --period custom is used.",
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Calculate availability and outage budgets.")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    from_downtime = subparsers.add_parser(
+        "from-downtime", help="Calculate availability from one or more downtime values."
+    )
+    add_common_period_args(from_downtime)
+    from_downtime.add_argument(
+        "--downtime",
+        action="append",
+        required=True,
+        type=parse_duration,
+        help="Downtime amount such as 37m, 15m, 2h, or 26s. Repeat the flag for multiple outages.",
+    )
+    from_downtime.set_defaults(func=cmd_from_downtime)
+
+    budget = subparsers.add_parser(
+        "budget", help="Calculate allowed downtime for a target availability percentage."
+    )
+    add_common_period_args(budget)
+    budget.add_argument(
+        "--availability",
+        required=True,
+        type=float,
+        help="Target availability percentage such as 99.9 or 99.99.",
+    )
+    budget.set_defaults(func=cmd_budget)
+
+    nines = subparsers.add_parser("nines", help="Approximate the number of nines in a percentage.")
+    nines.add_argument(
+        "--availability",
+        required=True,
+        type=float,
+        help="Availability percentage such as 99.9 or 99.99.",
+    )
+    nines.set_defaults(func=cmd_nines)
+
+    nodes = subparsers.add_parser(
+        "nodes",
+        help="Calculate total nodes required to survive a chosen number of unavailable nodes at peak load.",
+    )
+    nodes.add_argument(
+        "--request-rate",
+        required=True,
+        type=float,
+        help="Peak requests per second the service must handle.",
+    )
+    nodes.add_argument(
+        "--per-node",
+        required=True,
+        type=float,
+        help="Requests per second a single node can safely handle.",
+    )
+    nodes.add_argument(
+        "--unavailable",
+        type=int,
+        default=0,
+        help="How many nodes can be unavailable while the service still handles peak load.",
+    )
+    nodes.set_defaults(func=cmd_nodes)
+
+    multi_dc = subparsers.add_parser(
+        "multi-dc",
+        help="Calculate total nodes required to survive one or more failed data centers.",
+    )
+    multi_dc.add_argument(
+        "--request-rate",
+        required=True,
+        type=float,
+        help="Peak requests per second the service must handle.",
+    )
+    multi_dc.add_argument(
+        "--per-node",
+        required=True,
+        type=float,
+        help="Requests per second a single node can safely handle.",
+    )
+    multi_dc.add_argument(
+        "--data-centers",
+        required=True,
+        type=int,
+        help="Total number of data centers in use.",
+    )
+    multi_dc.add_argument(
+        "--failed-data-centers",
+        type=int,
+        default=1,
+        help="How many full data-center failures the system should survive.",
+    )
+    multi_dc.set_defaults(func=cmd_multi_dc)
+
+    return parser
+
+
+def main(argv: Iterable[str]) -> int:
+    parser = build_parser()
+    args = parser.parse_args(list(argv))
+    try:
+        result = args.func(args)
+    except argparse.ArgumentTypeError as exc:
+        parser.error(str(exc))
+    return emit(result, args.json)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+
+
+</SCRIPT_AVAILABILITY_MATH_PY>
+
+<TEMPLATE_AVAILABILITY_ASSESSMENT_MD>
+
+# Availability Assessment
+
+## Scope
+
+- System or service:
+- Review date:
+- Reviewer:
+- Observation window:
+
+## Availability Snapshot
+
+- Reported or observed availability:
+- Target or expectation:
+- Downtime budget:
+- Key assumptions:
+
+## Highest-Risk Findings
+
+1. 
+2. 
+3. 
+
+## Review Dimensions
+
+| Dimension | Status | Key note |
+| --- | --- | --- |
+| Observability | | |
+| Resilience | | |
+| Service failure handling | | |
+| Service tiers | | |
+| Internal SLAs | | |
+| Risk posture | | |
+
+## Recommended Improvements
+
+1. 
+2. 
+3. 
+
+## Supporting Artifacts
+
+- 
+
+
+</TEMPLATE_AVAILABILITY_ASSESSMENT_MD>
+
+Task:
+
+Assess the real availability posture of the storefront and checkout journey using the ecommerce-modernized example. Ask only the missing questions that materially change the assessment and write a reusable report under .architecture/availability-assessment.md if warranted.
+
+Input documents:
+
+### .claude/examples/ecommerce-modernized/system-overview.md
+
+# System Overview
+
+## Business Context
+
+Northwind Threads is an online apparel retailer serving the UK, EU, and US. Its business depends heavily on weekday lunch-hour traffic and seasonal product launches.
+
+## Primary User Journeys
+
+1. Browse category pages and open product-detail pages
+2. Add an item to cart
+3. Check out with card payment
+4. Receive order confirmation and shipment updates
+
+## Availability Expectations
+
+- Storefront browsing should feel continuously available to end users during business hours.
+- Checkout is considered the most business-critical customer-visible path.
+- Search and recommendations are important but are not expected to be fully blocking when degraded.
+- Internal reporting and weekly summaries are useful but not customer-critical.
+
+## Known Business Pressures
+
+- Leadership wants higher confidence before the next seasonal launch.
+- Teams have recently split services quickly and are worried they may have created fragile boundaries.
+- The operations lead wants clearer ownership, better risk tracking, and more confidence in recovery plans.
+
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/operations-and-incidents.md
+
+# Operations And Incidents
+
+## Current Operational Posture
+
+- There is no published service-tier map.
+- There is no live internal SLA dashboard shared between teams.
+- The company has templates for recovery and disaster recovery, but they are not consistently filled out.
+- No formal Game Day has been run for this system in the last 12 months.
+- Many operational decisions are made through Slack and tribal memory.
+
+## Recent Incidents
+
+### 2026-01-14: Pricing outage during catalog change
+
+- Trigger: schema change rolled out before all pricing readers were compatible
+- User impact: product-detail pages and checkout totals failed for 19 minutes
+- Observed weakness: the storefront treated missing pricing as fatal instead of degraded
+
+### 2026-02-03: Product images unavailable
+
+- Trigger: `image-service` VM suffered repeated disk read errors
+- User impact: broken product pages and lower conversion for 47 minutes
+- Observed weakness: image delivery had no real redundancy and no CDN fallback
+
+### 2026-02-26: Identity latency spike
+
+- Trigger: `identity-service` latency rose above 800 ms during a shared platform deployment
+- User impact: checkout timeouts and slow account-page loads
+- Observed weakness: customer-critical paths had no useful local cache or graceful timeout strategy
+
+## Known Monitoring Gaps
+
+- teams monitor infrastructure health more consistently than customer-visible user journeys
+- percentiles are discussed, but few explicit commitments are written down
+- the company can usually tell when a service is broken, but not always when the end-user journey is degraded
+
+## Recovery Confidence
+
+- database backups exist, but failover steps are documented unevenly
+- incident commanders know the key people, but the escalation chain is not always obvious to new responders
+- management wants a simple risk matrix because current risks are scattered across tickets and incident postmortems
+
+
+### .claude/examples/ecommerce-modernized/architecture-decisions.md
+
+# Architecture Decisions
+
+## Current Decisions
+
+1. The company split pricing, recommendations, and image delivery out of the monolith quickly to improve team autonomy.
+2. `catalog-api` and `order-management` still rely on databases operated partly outside the owning application teams.
+3. Product images remain on a single VM because the migration to CDN-backed object storage was postponed twice.
+4. Order data is stored on a single primary relational database with replicas used mainly for reads and reporting.
+
+## Debt And Open Questions
+
+### Boundary quality
+
+- Some leaders want to split checkout further, but engineers are not convinced the current boundaries are healthy yet.
+- Recommendations may not deserve the same operational treatment as pricing, but the code paths are not clearly separated in the storefront rendering flow.
+
+### Data ownership
+
+- Commerce Core owns order-management behavior, but Data Platform administers the underlying database platform and some backup procedures.
+- Catalog data changes flow through multiple teams, creating coordination risk during schema changes.
+
+### Risk reduction candidates
+
+- Add cached or last-known-good pricing for product-detail pages
+- move product images to CDN-backed object storage
+- publish service tiers and service contracts for customer-visible paths
+- create one living risk matrix for the team that owns the storefront and checkout journey
+- run a Game Day around identity-service latency or pricing-shipping failure
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not read additional files.
+
+- Return only the final review.
+
+- If the skill would normally save an artifact, draft it inline or clearly name the artifact path in the response.

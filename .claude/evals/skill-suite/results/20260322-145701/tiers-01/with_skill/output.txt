@@ -1,0 +1,41 @@
+**Tier Snapshot**
+- **Assumptions:** `payment-gateway` is treated as a Tier 1-equivalent external dependency; brief `warehouse-fulfillment` outages can queue work without blocking order capture; anonymous browsing should remain available even if account-related features are impaired.
+- **Tier 1:** `storefront-web`, `checkout-api`, `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `order-management` — failures here block core journeys, create direct revenue impact, or break customer trust; these need explicit owners, 24x7 response, fast rollback paths, and resilience reviews before launch windows.
+- **Tier 2:** `image-service`, `warehouse-fulfillment` — outages are important and noticeable, but the product can still operate in a degraded state for a short period; these need urgent handling, but should not be allowed to take down order capture or browsing entirely.
+- **Tier 3:** `recommendations-api` — useful for conversion and upsell, but should never sit on the critical render path; business-hours response is usually acceptable unless it is harming a Tier 1 journey.
+- **Tier 4:** `weekly-reporting` — valuable internally, but little short-term customer impact; scheduled recovery is acceptable.
+- **Operational mismatch:** `identity-service` and `order-management` already behave like Tier 1 for ecommerce, but the current deployment and escalation model does not consistently reflect Tier 1 expectations.
+
+**Highest-Risk Dependencies**
+- **Unsafe mismatch:** `storefront-web (T1) -> recommendations-api (T3)` — recommendations are known flaky and still add latency to product-detail rendering; a Tier 3 service is currently consuming latency budget from a Tier 1 browsing path.
+- **Unsafe mismatch:** `storefront-web (T1) -> image-service (T2)` — images sit on a single VM with no CDN fallback; this lets a Tier 2 component materially degrade a Tier 1 conversion path.
+- **Same-tier fragility:** `checkout-api (T1) -> identity-service (T1)` — not a tier mismatch, but current checkout timeouts show this Tier 1 link is not protected with Tier 1-grade caching, timeout, or isolation.
+- **Same-tier fragility:** `checkout-api (T1) -> pricing-shipping-service (T1)` and `pricing-shipping-service (T1) -> catalog-api (T1)` — the recent schema-change outage shows a Tier 1 dependency chain with weak compatibility controls and no safe fallback.
+- **Ownership gap:** `order-management (T1)` depends on split ownership and often reaches SRE first during incidents; that is a Tier 1 response-model mismatch.
+- **Clarification:** there is no clear evidence that the checkout path depends on a lower-tier service today; the checkout risk is mostly hard synchronous dependence on other Tier 1 services operated without enough Tier 1 resilience.
+
+**Graceful Degradation And Response Urgency**
+- **Priority 1:** remove `recommendations-api` from synchronous render blocking; use async loading, short timeouts, circuit breaking, and stale or empty responses by default.
+- **Priority 1:** make `image-service` optional to page render; serve product pages with placeholders or cached URLs, and move image delivery behind CDN or equivalent redundancy.
+- **Priority 1:** protect `checkout-api` from `identity-service` latency with token/session caching, stricter timeouts, and explicit fail-fast behavior instead of long user-visible hangs.
+- **Priority 1:** harden `pricing-shipping-service` and `catalog-api` changes with versioned contracts, compatibility checks, and rollback discipline; if stale pricing is unacceptable, fail clearly and quickly rather than timing out.
+- **Priority 1:** run Tier 1 incidents as 24x7 pages with named service owners plus SRE coordination; launch windows justify elevated readiness and emergency changes for `storefront-web`, `checkout-api`, `identity-service`, `pricing-shipping-service`, `catalog-api`, and `order-management`.
+- **Priority 2:** treat Tier 2 issues as urgent when they hurt conversion or customer promises, but design them so Tier 1 paths survive; Tier 3 and Tier 4 stay business-hours unless they threaten Tier 1 outcomes.
+
+**Best Saved Artifact**
+- **Path:** `.architecture/service-tier-matrix.md`
+- **Why this artifact:** leadership wants a simple reusable risk matrix, and this format ties tier, dependencies, and response urgency together better than a label-only list.
+
+| Service | Tier | Key consumers | Key dependencies | Dependency risk summary | Expected response urgency |
+| --- | --- | --- | --- | --- | --- |
+| `storefront-web` | 1 | End users | `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `image-service`, `recommendations-api` | Tier 1 browsing path is exposed to T2/T3 dependencies and fatal pricing behavior | 24x7 immediate |
+| `checkout-api` | 1 | `storefront-web` | `identity-service`, `permission-service`, `pricing-shipping-service`, `payment-gateway`, `order-management` | No degraded mode; slow identity and pricing failures become checkout outages | 24x7 immediate |
+| `identity-service` | 1 | `storefront-web`, `checkout-api` | Not provided | Shared-platform changes can trigger direct revenue loss | 24x7 immediate |
+| `permission-service` | 1 | `storefront-web`, `checkout-api` | Not provided | Synchronous authorization sits on customer-critical paths | 24x7 immediate |
+| `catalog-api` | 1 | `storefront-web`, `pricing-shipping-service` | Shared catalog database | Breaks browsing and pricing if unavailable or incompatible | 24x7 immediate |
+| `pricing-shipping-service` | 1 | `storefront-web`, `checkout-api` | `catalog-api`, shipping-rate data | Missing pricing currently fails PDPs and checkout totals | 24x7 immediate |
+| `order-management` | 1 | `checkout-api`, downstream ops | Primary database, fulfillment events | Order capture depends on it, but escalation ownership is blurry | 24x7 immediate |
+| `image-service` | 2 | `storefront-web` | Single VM storage | Conversion impact is high, but page should survive without it | Urgent, especially during business hours |
+| `warehouse-fulfillment` | 2 | `order-management`, ops | Not provided | Important, but brief outage should queue rather than block sales | Urgent, not Tier 1 by default |
+| `recommendations-api` | 3 | `storefront-web` | Not provided | Known flaky service should never block render | Business hours unless it harms Tier 1 |
+| `weekly-reporting` | 4 | Finance, ops | Order and catalog data | Async internal function with low short-term customer impact | Scheduled / next business day |

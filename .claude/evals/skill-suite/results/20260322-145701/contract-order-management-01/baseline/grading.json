@@ -1,0 +1,77 @@
+{
+  "passed": 11,
+  "total": 14,
+  "pass_rate": 0.7857,
+  "checks": [
+    {
+      "name": "mentions_order_management",
+      "passed": true,
+      "evidence": "order-management"
+    },
+    {
+      "name": "mentions_ownership_ambiguity",
+      "passed": true,
+      "evidence": "commerce core"
+    },
+    {
+      "name": "mentions_consumers",
+      "passed": true,
+      "evidence": "checkout-api"
+    },
+    {
+      "name": "mentions_commitment_set",
+      "passed": true,
+      "evidence": "latency"
+    },
+    {
+      "name": "mentions_escalation_or_oncall",
+      "passed": true,
+      "evidence": "on-call"
+    },
+    {
+      "name": "mentions_action_sequence",
+      "passed": true,
+      "evidence": "now"
+    },
+    {
+      "name": "mentions_confidence_or_unknowns",
+      "passed": true,
+      "evidence": "confidence"
+    },
+    {
+      "name": "contains_yaml_fence",
+      "passed": true,
+      "evidence": "```yaml"
+    },
+    {
+      "name": "uses_contract_api_version",
+      "passed": true,
+      "evidence": "apiversion: architecture/v1"
+    },
+    {
+      "name": "uses_contract_kind",
+      "passed": true,
+      "evidence": "kind: servicecontract"
+    },
+    {
+      "name": "uses_metadata_and_spec",
+      "passed": false,
+      "evidence": "metadata:"
+    },
+    {
+      "name": "uses_template_unknowns_or_actions",
+      "passed": false,
+      "evidence": ""
+    },
+    {
+      "name": "names_primary_yaml_artifact",
+      "passed": true,
+      "evidence": "service-contract.yaml"
+    },
+    {
+      "name": "names_report_artifact",
+      "passed": false,
+      "evidence": ""
+    }
+  ]
+}

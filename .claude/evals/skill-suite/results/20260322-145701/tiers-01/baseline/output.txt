@@ -1,0 +1,45 @@
+**Tiering**
+- **Tier 1:** `storefront-web`, `checkout-api`, `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `order-management`
+- **Tier 2:** `image-service`, `warehouse-fulfillment`
+- **Tier 3:** `recommendations-api`, `weekly-reporting`
+- **External critical dependency:** `payment-gateway` is not inventoried as an internal service, but it is a de facto Tier 1 third-party dependency because checkout cannot complete without it.
+
+**Unsafe Tier 1 → Lower-Tier Dependencies**
+- **Product-detail path:** `storefront-web` is Tier 1, but it depends on `recommendations-api` (Tier 3) inline during render; this is unsafe because the business explicitly says recommendations should not be blocking, yet the path still absorbs its latency and spike failures.
+- **Operational consequence:** recommendation instability widens the blast radius of a non-critical service into a customer-critical browsing journey, increasing tail latency and making seasonal traffic spikes look like storefront instability.
+- **Product-detail path:** `storefront-web` is Tier 1, but it depends on `image-service` (Tier 2) with a single-VM, attached-disk setup and no CDN fallback; this is unsafe because a lower-tier media component materially degrades a Tier 1 path.
+- **Operational consequence:** image failures turn into broken product pages and conversion loss, so a service operated below Tier 1 resilience expectations can still damage the primary revenue funnel.
+
+**Important Non-Mismatch Risk**
+- **Checkout path:** there is no clean Tier 1-to-lower-tier mismatch if tiers are assigned correctly; instead, `identity-service`, `permission-service`, `pricing-shipping-service`, `order-management`, and `payment-gateway` are all de facto Tier 1 because checkout blocks on them synchronously.
+- **Operational consequence:** the real risk is under-operating shared or split-owned dependencies that behave like Tier 1 without being managed with Tier 1 recovery discipline, which matches the observed checkout timeouts, pricing outage, and unclear escalation paths.
+
+**Broader Operational Impact**
+- **Tier ambiguity:** without a published tier map, teams can deploy, monitor, and recover lower-tier services with weaker standards even when those services sit on Tier 1 paths.
+- **Monitoring gap:** infra-first monitoring misses customer-journey degradation, so incidents are discovered after users feel them.
+- **Ownership gap:** split ownership around `catalog-api` and `order-management` databases raises MTTR for Tier 1 incidents.
+- **Resilience gap:** lack of graceful degradation converts partial dependency failure into full browsing or checkout failure.
+
+**Reusable Artifact**
+- **Paste-ready tier map:**
+
+| Service | Tier | Why |
+|---|---|---|
+| `storefront-web` | Tier 1 | Entry point for browsing, cart, and checkout initiation |
+| `checkout-api` | Tier 1 | Most business-critical customer-visible path |
+| `identity-service` | Tier 1 | Hard dependency for checkout; latency already causes timeouts |
+| `permission-service` | Tier 1 | Synchronous gate on checkout and account capabilities |
+| `catalog-api` | Tier 1 | Required for core browsing data |
+| `pricing-shipping-service` | Tier 1 | Required for checkout totals; pricing loss already caused outage |
+| `order-management` | Tier 1 | Required to create authoritative orders |
+| `image-service` | Tier 2 | Strong conversion impact, but should degrade rather than block |
+| `warehouse-fulfillment` | Tier 2 | Important downstream business function, brief outage usually tolerable |
+| `recommendations-api` | Tier 3 | Useful but explicitly non-blocking when degraded |
+| `weekly-reporting` | Tier 3 | Internal and asynchronous, not customer-critical |
+
+- **Paste-ready dependency exception register:**
+
+| Tier 1 path | Lower-tier dependency | Why unsafe | Consequence |
+|---|---|---|---|
+| Product-detail / browse | `recommendations-api` (Tier 3) | Optional feature still sits inline on render path | Higher latency and browsing degradation during spikes |
+| Product-detail / browse | `image-service` (Tier 2) | Lower-tier service lacks redundancy/CDN but materially affects product pages | Broken pages, lower conversion, larger launch risk |

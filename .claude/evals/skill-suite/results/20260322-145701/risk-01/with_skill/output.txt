@@ -1,0 +1,51 @@
+**Risk Snapshot**
+- **Scope:** Storefront and checkout journey, with shared dependencies on identity, permissions, pricing, catalog, images, and order capture.
+- **Business posture:** Checkout is the most critical path, lunch-hour traffic and seasonal launches matter, and current recovery confidence is mostly theoretical because plans are uneven and unrehearsed.
+- **Ranking assumption:** This review assumes no hidden caches, no mature journey SLOs, and no recently rehearsed failover beyond the provided material.
+
+| Risk ID | System / path | Owner | Risk description | Likelihood | Severity | Current response | Plan confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | `storefront-web -> checkout-api -> identity-service -> permission-service` | Platform Identity + Commerce Core | Shared identity latency causes checkout timeouts because the path is synchronous and has no useful local cache or graceful timeout strategy | High | High | Ad hoc response during incidents | Low |
+| R2 | `storefront-web`, `checkout-api`, `pricing-shipping-service` | Commerce Core + Commerce Experience | Pricing failure or incompatibility breaks product pages and checkout because missing pricing is treated as fatal and there is no degraded mode | High | High | Rollback knowledge exists from incidents, not as a rehearsed plan | Low |
+| R3 | `catalog-api` + `pricing-shipping-service` | Commerce Core + Data Platform | Cross-team schema and storage coordination can repeat incompatible rollouts on a customer-critical path | High | High | No clear contract/versioning guardrail is described | Low |
+| R4 | `image-service` | Commerce Experience | Single VM with attached disk creates a hard single point of failure for product-image delivery and conversion | High | Medium | Manual recovery only; no CDN fallback | Low |
+| R5 | `order-management` database | Commerce Core + Data Platform + SRE | Single-primary order database plus split operational ownership can prolong order-capture outages if failover is needed | Medium | High | Backups exist, failover steps are unevenly documented | Low |
+| R6 | Checkout and product-detail journeys | SRE + service owners | Teams detect broken services better than degraded user journeys because monitoring is not journey-centric and service tiers are unpublished | High | Medium | Infrastructure health is monitored more than customer experience | Low |
+| R7 | Incident response across teams | SRE + all service owners | Recovery depends too much on Slack and tribal memory; escalation is unclear to newer responders | High | Medium | Templates exist but are inconsistently used; no formal Game Day in 12 months | Low |
+| R8 | `storefront-web -> recommendations-api` | Commerce Experience | Recommendations are flaky under spikes and still add latency to rendering even though they should not block the page | High | Low | Known issue, but path is not clearly separated | Low |
+
+**Highest-Priority Risks**
+- **High / High:** `R1` identity latency on checkout, `R2` pricing failure on product-detail and checkout, `R3` schema-change coordination across catalog and pricing.
+- **Medium / High:** `R5` order-management database failover and split ownership; easy to underrate because it is rarer but materially worse if triggered.
+- **High / Medium:** `R4` image delivery single point of failure, `R6` journey-monitoring blind spots, `R7` unrehearsed recovery and escalation.
+- **High / Low:** `R8` recommendations latency coupling; noisy and worth reducing, but not at the same urgency as checkout-path risks.
+
+**Fix / Mitigate / Rehearse / Accept**
+- **Fix now:** Reduce checkout dependence on slow identity calls, stop treating missing pricing as fatal on product pages, and move images off the single VM to CDN-backed object storage.
+- **Mitigate next:** Add compatibility/versioning guardrails between catalog and pricing, publish service tiers for checkout and product-detail, and make recommendations fully non-blocking.
+- **Rehearse:** Run a Game Day on `identity-service` latency, then schedule a separate failover rehearsal for the `order-management` primary database.
+- **Accept for now:** Keep `weekly-reporting` on a lower service tier, and accept recommendations quality/latency risk only after it is removed from the blocking render path.
+
+**Next Mitigation Plan**
+- **Target risk:** `R1` checkout dependence on `identity-service` and `permission-service`.
+- **Plan:** Add short-lived validation/session caching near `checkout-api`, enforce hard timeout budgets and circuit breaking on identity and permission calls, and preserve the cart with a fast, explicit retry path instead of letting checkout requests time out.
+- **Expected effect:** Lower checkout timeout likelihood and reduce severity when the shared identity platform is slow.
+- **Important note:** This is impact mitigation, not root-cause removal; the shared identity dependency still exists and should remain tracked.
+
+**Next Game Day**
+- **Scenario:** Inject `identity-service` latency and intermittent errors similar to the recent 800 ms spike during a shared-platform deployment simulation.
+- **Objective:** Validate customer-journey detection, timeout and fallback behavior, escalation between Platform Identity, Commerce Core, Commerce Experience, and SRE, and rollback/communications readiness.
+- **Environment:** Start in staging; only use a tightly bounded production canary if staging cannot reproduce the dependency behavior and rollback is proven fast.
+- **Evidence to collect:** Time to detect degraded checkout, alerts triggered, checkout success versus fast-fail rate, fallback usage, operator decisions, and concrete plan updates.
+- **Why this next:** It exercises the most repeated high-severity weakness on the most business-critical path and converts recovery confidence from documented theory to rehearsed evidence.
+
+**Mitigation, Rehearsal, And Monitoring Gaps**
+- **Mitigation gaps:** No graceful degradation for pricing or identity on critical paths, no real redundancy for images, and recommendations remain coupled to rendering.
+- **Rehearsal gaps:** No formal Game Day in the last 12 months, uneven failover documentation, and low confidence in order-database recovery because it is not clearly exercised.
+- **Monitoring gaps:** No service-tier map, no shared journey dashboard, and weak visibility into degraded checkout or product-detail experience before full service failure.
+- **Reduced-risk design gaps:** Redundancy is weak for images and order capture, independence is weak around shared identity and split database operations, simplicity is weak in the storefront dependency chain, and standardized operations are immature.
+
+**Best Saved Artifacts**
+- **Primary artifact:** `.architecture/risk-matrix.md`
+- **Best companion artifacts:** `.architecture/risk-mitigation-plan.md` and `.architecture/game-day-plan.md`
+- **Next useful artifact:** `.architecture/recovery-plan.md` for `order-management` database failover, because current confidence is low and documentation is uneven

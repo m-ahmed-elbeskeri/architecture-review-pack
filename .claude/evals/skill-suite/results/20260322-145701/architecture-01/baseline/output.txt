@@ -1,0 +1,45 @@
+**Verdict**
+- **Overall:** The current boundaries are hurting more than helping on the two customer-critical journeys: product detail and checkout.
+- **Root issue:** The system was split for team autonomy faster than the runtime model was redesigned, so the business now pays for those boundaries as synchronous latency, fragile page rendering, and unclear ownership.
+- **Bottom line:** Do not split checkout further yet. First reduce hot-path fan-out and fix ownership around catalog and orders.
+
+**Where Boundaries Help**
+- **`order-management`:** A distinct authoritative order boundary is sound; orders are a real business capability with downstream events.
+- **`warehouse-fulfillment`:** This is a reasonable separate boundary because it is downstream and not usually directly customer-blocking during brief failures.
+- **`weekly-reporting`:** Asynchronous reporting is a good split because it is explicitly non-customer-critical.
+- **`identity-service`:** A shared identity platform can be justified across products, but only if it is integrated so that storefront and checkout are not hostage to its latency.
+
+**Premature Splits**
+- **`recommendations-api`:** This looks prematurely extracted because the business already treats recommendations as degradable, yet the storefront still renders through it synchronously and inherits its spike-driven flakiness.
+- **`image-service`:** This is not really an application-service problem; it is content delivery. Keeping it as a single-VM “service” created an operational dependency without a meaningful domain boundary.
+- **`pricing-shipping-service`:** This appears split too early and at the wrong seam. It combines two related but distinct concerns, depends on `catalog-api`, and now sits in the middle of both browse and checkout without any degraded mode.
+
+**False Service Boundaries**
+- **Identity vs permissions:** `identity-service` and `permission-service` being separate synchronous hops on storefront and checkout looks like an org-chart boundary more than a user-journey boundary. For most customer flows, permission decisions should ride on claims/session context or be co-located at the edge.
+- **Pricing as a remote hop for product pages:** Product price is part of the basic product view. If missing price fails the entire page, pricing is not an optional external collaborator; it is core product data for that journey.
+- **Images as a service:** Treating static asset delivery as a first-class microservice is a false boundary; this should be platform/CDN infrastructure, not a runtime dependency chain.
+- **Catalog API vs catalog storage operations:** Splitting API code ownership from storage operations creates a service boundary without true end-to-end ownership.
+
+**Data-Ownership Problems**
+- **`catalog-api`:** Commerce Core owns the API code while Data Platform owns storage operations. That means no single team fully owns schema evolution, data quality, performance, or recovery.
+- **`order-management`:** Commerce Core owns behavior, Data Platform administers the primary database, and SRE often gets paged first. That is shared accountability at the exact place the business needs crisp ownership.
+- **Schema coordination:** Catalog changes flowing through multiple teams is a structural risk, especially before a seasonal launch.
+- **Operational ownership:** “Owned by one team, run by another, escalated to a third” is the strongest sign that the current boundary is organizationally hollow.
+
+**Strongest Alternatives**
+- **Harden the current microservices:** Add last-known-good pricing, make recommendations non-blocking, move images to CDN-backed object storage, publish service tiers, and run failure game days. This is the lowest-disruption option, but it preserves too many fragile synchronous seams.
+- **Recompose around the customer journey:** Collapse the critical read path so storefront and checkout depend on fewer runtime hops, with Commerce Core owning product, price, and checkout data needed for the journey. This best matches the business need for launch confidence.
+- **Split checkout further:** This is the weakest option. It increases latency, multiplies contracts, and deepens ownership confusion before the current boundaries are healthy.
+
+**Recommendation**
+- **Next move:** Recompose the customer-critical path before any further splitting.
+- **Specifically:** Create a journey-aligned Commerce Core-owned boundary for browse and checkout essentials: product data, price, discount application, and shipping estimate should be served from one owned path or read model, not assembled through multiple synchronous services at request time.
+- **Keep separate:** Retain `order-management` as the authoritative order write boundary, `warehouse-fulfillment` as downstream integration, and `weekly-reporting` as async consumption.
+- **Defer or demote:** Make `recommendations-api` fully non-blocking; move images to CDN/object storage so they stop behaving like an application dependency.
+- **Fix ownership:** Put `catalog` and `order-management` data platforms under clear service ownership, with Data Platform acting as platform enabler rather than partial co-owner of operational responsibility.
+
+**Why This Is The Best Next Step**
+- **Business fit:** It improves the exact journeys the business says must feel available.
+- **Risk reduction:** It removes the most failure-prone hot-path fan-out instead of just wrapping it with retries and hope.
+- **Organizational clarity:** It aligns runtime behavior, data ownership, and on-call responsibility.
+- **Sequencing:** It creates a healthier base for later extraction if any capability truly proves independent.

@@ -1,0 +1,889 @@
+{
+  "date": "2026-03-22T14:57:01.472921",
+  "runtime": "codex",
+  "model": "gpt-5.4",
+  "suite": "availability-architecture-review-pack",
+  "results": [
+    {
+      "eval_id": "availability-01",
+      "skill": "assess-availability",
+      "prompt": "Assess the real availability posture of the storefront and checkout journey using the ecommerce-modernized example. Ask only the missing questions that materially change the assessment and write a reusable report under .architecture/availability-assessment.md if warranted.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 111.636,
+          "total_tokens": 21230,
+          "input_tokens": 14383,
+          "output_tokens": 6847
+        },
+        "grading": {
+          "passed": 8,
+          "total": 8,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_customer_visible_path",
+              "passed": true,
+              "evidence": "customer-visible"
+            },
+            {
+              "name": "mentions_observability_or_sli_gap",
+              "passed": true,
+              "evidence": "sli"
+            },
+            {
+              "name": "mentions_identity_or_pricing_fragility",
+              "passed": true,
+              "evidence": "identity"
+            },
+            {
+              "name": "mentions_image_service_risk",
+              "passed": true,
+              "evidence": "image"
+            },
+            {
+              "name": "mentions_recovery_or_gameday_gap",
+              "passed": true,
+              "evidence": "game day"
+            },
+            {
+              "name": "mentions_contract_gap_or_recommendation",
+              "passed": true,
+              "evidence": "service contract"
+            },
+            {
+              "name": "names_availability_artifact",
+              "passed": true,
+              "evidence": ".architecture/availability-assessment.md"
+            },
+            {
+              "name": "shows_sequenced_actions",
+              "passed": true,
+              "evidence": "now"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 59.969,
+          "total_tokens": 10333,
+          "input_tokens": 6996,
+          "output_tokens": 3337
+        },
+        "grading": {
+          "passed": 8,
+          "total": 8,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_customer_visible_path",
+              "passed": true,
+              "evidence": "customer-visible"
+            },
+            {
+              "name": "mentions_observability_or_sli_gap",
+              "passed": true,
+              "evidence": "slo"
+            },
+            {
+              "name": "mentions_identity_or_pricing_fragility",
+              "passed": true,
+              "evidence": "identity"
+            },
+            {
+              "name": "mentions_image_service_risk",
+              "passed": true,
+              "evidence": "image"
+            },
+            {
+              "name": "mentions_recovery_or_gameday_gap",
+              "passed": true,
+              "evidence": "game day"
+            },
+            {
+              "name": "mentions_contract_gap_or_recommendation",
+              "passed": true,
+              "evidence": "ownership"
+            },
+            {
+              "name": "names_availability_artifact",
+              "passed": true,
+              "evidence": ".architecture/availability-assessment.md"
+            },
+            {
+              "name": "shows_sequenced_actions",
+              "passed": true,
+              "evidence": "now"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "architecture-01",
+      "skill": "discuss-architecture",
+      "prompt": "Review the ecommerce-modernized example and decide whether the current service boundaries are helping or hurting. Call out premature splits, false service boundaries, and data-ownership problems. Compare the strongest alternatives and recommend the next architecture move.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 114.056,
+          "total_tokens": 14465,
+          "input_tokens": 9242,
+          "output_tokens": 5223
+        },
+        "grading": {
+          "passed": 5,
+          "total": 6,
+          "pass_rate": 0.8333,
+          "checks": [
+            {
+              "name": "mentions_existing_boundaries_not_all_healthy",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "rejects_further_checkout_split_as_first_move",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_shared_data_or_false_boundary",
+              "passed": true,
+              "evidence": "false boundary"
+            },
+            {
+              "name": "mentions_operability_or_ownership_cost",
+              "passed": true,
+              "evidence": "ownership"
+            },
+            {
+              "name": "compares_options",
+              "passed": true,
+              "evidence": "split later"
+            },
+            {
+              "name": "mentions_recommendations_lower_criticality_than_pricing",
+              "passed": true,
+              "evidence": "recommendations"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 47.128,
+          "total_tokens": 9187,
+          "input_tokens": 6597,
+          "output_tokens": 2590
+        },
+        "grading": {
+          "passed": 5,
+          "total": 6,
+          "pass_rate": 0.8333,
+          "checks": [
+            {
+              "name": "mentions_existing_boundaries_not_all_healthy",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "rejects_further_checkout_split_as_first_move",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_shared_data_or_false_boundary",
+              "passed": true,
+              "evidence": "false boundary"
+            },
+            {
+              "name": "mentions_operability_or_ownership_cost",
+              "passed": true,
+              "evidence": "ownership"
+            },
+            {
+              "name": "compares_options",
+              "passed": true,
+              "evidence": "strongest alternative"
+            },
+            {
+              "name": "mentions_recommendations_lower_criticality_than_pricing",
+              "passed": true,
+              "evidence": "recommendations"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "services-01",
+      "skill": "assess-services",
+      "prompt": "Review the product-detail and checkout paths in the ecommerce-modernized example. Identify the highest-risk failure cascades and recommend graceful degradation behavior instead of all-or-nothing failure. Save reusable artifacts under .architecture if warranted.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 103.647,
+          "total_tokens": 14770,
+          "input_tokens": 8846,
+          "output_tokens": 5924
+        },
+        "grading": {
+          "passed": 6,
+          "total": 6,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_pricing_on_product_detail",
+              "passed": true,
+              "evidence": "product-detail"
+            },
+            {
+              "name": "mentions_recommendations_should_not_block",
+              "passed": true,
+              "evidence": "recommendations"
+            },
+            {
+              "name": "mentions_checkout_identity_latency_risk",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_retry_or_circuit_breaker_risk",
+              "passed": true,
+              "evidence": "retry"
+            },
+            {
+              "name": "mentions_blast_radius_or_cascade",
+              "passed": true,
+              "evidence": "cascade"
+            },
+            {
+              "name": "names_service_failure_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-failure-review.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 95.589,
+          "total_tokens": 11551,
+          "input_tokens": 6503,
+          "output_tokens": 5048
+        },
+        "grading": {
+          "passed": 5,
+          "total": 6,
+          "pass_rate": 0.8333,
+          "checks": [
+            {
+              "name": "mentions_pricing_on_product_detail",
+              "passed": true,
+              "evidence": "product-detail"
+            },
+            {
+              "name": "mentions_recommendations_should_not_block",
+              "passed": true,
+              "evidence": "recommendations"
+            },
+            {
+              "name": "mentions_checkout_identity_latency_risk",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_retry_or_circuit_breaker_risk",
+              "passed": true,
+              "evidence": "retry"
+            },
+            {
+              "name": "mentions_blast_radius_or_cascade",
+              "passed": true,
+              "evidence": "cascade"
+            },
+            {
+              "name": "names_service_failure_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "tiers-01",
+      "skill": "assess-service-tiers",
+      "prompt": "Assign service tiers for the ecommerce-modernized example and identify where Tier 1 paths are depending unsafely on lower-tier services. Call out the operational consequences and save a reusable artifact if appropriate.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 136.158,
+          "total_tokens": 16482,
+          "input_tokens": 8641,
+          "output_tokens": 7841
+        },
+        "grading": {
+          "passed": 6,
+          "total": 6,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_checkout_or_order_acceptance_tier1",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_identity_or_pricing_as_tier1_dependency",
+              "passed": true,
+              "evidence": "identity"
+            },
+            {
+              "name": "mentions_recommendations_lower_than_checkout",
+              "passed": true,
+              "evidence": "recommendations"
+            },
+            {
+              "name": "mentions_graceful_handling_requirement",
+              "passed": true,
+              "evidence": "graceful degradation"
+            },
+            {
+              "name": "mentions_response_urgency_or_escalation",
+              "passed": true,
+              "evidence": "response urgency"
+            },
+            {
+              "name": "names_tier_artifact",
+              "passed": true,
+              "evidence": "service-tier-matrix.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 84.631,
+          "total_tokens": 11756,
+          "input_tokens": 6709,
+          "output_tokens": 5047
+        },
+        "grading": {
+          "passed": 4,
+          "total": 6,
+          "pass_rate": 0.6667,
+          "checks": [
+            {
+              "name": "mentions_checkout_or_order_acceptance_tier1",
+              "passed": true,
+              "evidence": "checkout"
+            },
+            {
+              "name": "mentions_identity_or_pricing_as_tier1_dependency",
+              "passed": true,
+              "evidence": "identity"
+            },
+            {
+              "name": "mentions_recommendations_lower_than_checkout",
+              "passed": true,
+              "evidence": "recommendations"
+            },
+            {
+              "name": "mentions_graceful_handling_requirement",
+              "passed": true,
+              "evidence": "graceful degradation"
+            },
+            {
+              "name": "mentions_response_urgency_or_escalation",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_tier_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "risk-01",
+      "skill": "risk-management",
+      "prompt": "Build a practical risk matrix for the ecommerce-modernized example. Rank the biggest offenders by likelihood and severity, recommend one mitigation plan and one Game Day worth running next, and name the best .architecture artifacts to save.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 161.328,
+          "total_tokens": 21937,
+          "input_tokens": 10696,
+          "output_tokens": 11241
+        },
+        "grading": {
+          "passed": 6,
+          "total": 6,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_likelihood_and_severity",
+              "passed": true,
+              "evidence": "likelihood, severity"
+            },
+            {
+              "name": "mentions_pricing_identity_or_image_risks",
+              "passed": true,
+              "evidence": "pricing"
+            },
+            {
+              "name": "mentions_fix_vs_mitigate_distinction",
+              "passed": true,
+              "evidence": "mitigate"
+            },
+            {
+              "name": "mentions_game_day",
+              "passed": true,
+              "evidence": "game day"
+            },
+            {
+              "name": "mentions_recovery_confidence",
+              "passed": true,
+              "evidence": "rehearsed"
+            },
+            {
+              "name": "names_risk_artifact",
+              "passed": true,
+              "evidence": ".architecture/risk-matrix.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 71.752,
+          "total_tokens": 11556,
+          "input_tokens": 6995,
+          "output_tokens": 4561
+        },
+        "grading": {
+          "passed": 4,
+          "total": 6,
+          "pass_rate": 0.6667,
+          "checks": [
+            {
+              "name": "mentions_likelihood_and_severity",
+              "passed": true,
+              "evidence": "likelihood, severity"
+            },
+            {
+              "name": "mentions_pricing_identity_or_image_risks",
+              "passed": true,
+              "evidence": "pricing"
+            },
+            {
+              "name": "mentions_fix_vs_mitigate_distinction",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "mentions_game_day",
+              "passed": true,
+              "evidence": "game day"
+            },
+            {
+              "name": "mentions_recovery_confidence",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_risk_artifact",
+              "passed": true,
+              "evidence": "risk-matrix.md"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "contract-broad-01",
+      "skill": "service-contract",
+      "prompt": "Define the service contract for the most customer-critical services in the ecommerce-modernized example. Make the accountable owner, primary consumers, criticality assumptions, support and escalation model, and the smallest useful set of internal commitments explicit. Separate direct evidence from inference, call out unknowns to confirm, and name the best .architecture artifacts to save for a professional project.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 243.405,
+          "total_tokens": 26817,
+          "input_tokens": 10990,
+          "output_tokens": 15827
+        },
+        "grading": {
+          "passed": 9,
+          "total": 9,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": true,
+              "evidence": "dashboard"
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract-matrix.md"
+            },
+            {
+              "name": "names_saved_report",
+              "passed": true,
+              "evidence": ".architecture/service-contract-report.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 184.15,
+          "total_tokens": 18130,
+          "input_tokens": 7023,
+          "output_tokens": 11107
+        },
+        "grading": {
+          "passed": 7,
+          "total": 9,
+          "pass_rate": 0.7778,
+          "checks": [
+            {
+              "name": "mentions_accountable_owner",
+              "passed": true,
+              "evidence": "accountable owner"
+            },
+            {
+              "name": "mentions_consumers_or_journeys",
+              "passed": true,
+              "evidence": "consumer"
+            },
+            {
+              "name": "mentions_commitments",
+              "passed": true,
+              "evidence": "commitment"
+            },
+            {
+              "name": "mentions_support_or_escalation",
+              "passed": true,
+              "evidence": "support"
+            },
+            {
+              "name": "mentions_split_ownership",
+              "passed": true,
+              "evidence": "catalog-api"
+            },
+            {
+              "name": "mentions_monitoring_gap",
+              "passed": true,
+              "evidence": "alert"
+            },
+            {
+              "name": "mentions_unknowns_or_confidence",
+              "passed": true,
+              "evidence": "unknowns"
+            },
+            {
+              "name": "names_saved_artifact",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_saved_report",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": "contract-order-management-01",
+      "skill": "service-contract",
+      "prompt": "Review the service contract specifically for order-management in the ecommerce-modernized example. Focus on accountable ownership, consumers, escalation and on-call model, and the minimal commitments needed to make order creation trustworthy. Make confidence and unknowns explicit, return a project-ready service-contract.yaml draft plus a concise report summary, and recommend the best .architecture artifacts to save.",
+      "with_skill": {
+        "metrics": {
+          "elapsed_seconds": 138.57,
+          "total_tokens": 17877,
+          "input_tokens": 10910,
+          "output_tokens": 6967
+        },
+        "grading": {
+          "passed": 14,
+          "total": 14,
+          "pass_rate": 1.0,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "confidence"
+            },
+            {
+              "name": "contains_yaml_fence",
+              "passed": true,
+              "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": true,
+              "evidence": "metadata:, spec:"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": true,
+              "evidence": "unknowns:, actions:"
+            },
+            {
+              "name": "names_primary_yaml_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract.yaml"
+            },
+            {
+              "name": "names_report_artifact",
+              "passed": true,
+              "evidence": ".architecture/service-contract-report.md"
+            }
+          ]
+        }
+      },
+      "baseline": {
+        "metrics": {
+          "elapsed_seconds": 108.732,
+          "total_tokens": 13505,
+          "input_tokens": 7022,
+          "output_tokens": 6483
+        },
+        "grading": {
+          "passed": 11,
+          "total": 14,
+          "pass_rate": 0.7857,
+          "checks": [
+            {
+              "name": "mentions_order_management",
+              "passed": true,
+              "evidence": "order-management"
+            },
+            {
+              "name": "mentions_ownership_ambiguity",
+              "passed": true,
+              "evidence": "commerce core"
+            },
+            {
+              "name": "mentions_consumers",
+              "passed": true,
+              "evidence": "checkout-api"
+            },
+            {
+              "name": "mentions_commitment_set",
+              "passed": true,
+              "evidence": "latency"
+            },
+            {
+              "name": "mentions_escalation_or_oncall",
+              "passed": true,
+              "evidence": "on-call"
+            },
+            {
+              "name": "mentions_action_sequence",
+              "passed": true,
+              "evidence": "now"
+            },
+            {
+              "name": "mentions_confidence_or_unknowns",
+              "passed": true,
+              "evidence": "confidence"
+            },
+            {
+              "name": "contains_yaml_fence",
+              "passed": true,
+              "evidence": "```yaml"
+            },
+            {
+              "name": "uses_contract_api_version",
+              "passed": true,
+              "evidence": "apiversion: architecture/v1"
+            },
+            {
+              "name": "uses_contract_kind",
+              "passed": true,
+              "evidence": "kind: servicecontract"
+            },
+            {
+              "name": "uses_metadata_and_spec",
+              "passed": false,
+              "evidence": "metadata:"
+            },
+            {
+              "name": "uses_template_unknowns_or_actions",
+              "passed": false,
+              "evidence": ""
+            },
+            {
+              "name": "names_primary_yaml_artifact",
+              "passed": true,
+              "evidence": "service-contract.yaml"
+            },
+            {
+              "name": "names_report_artifact",
+              "passed": false,
+              "evidence": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "with_skill": {
+      "avg_pass_rate": 0.976,
+      "avg_total_tokens": 19082.571,
+      "avg_elapsed_seconds": 144.114
+    },
+    "baseline": {
+      "avg_pass_rate": 0.795,
+      "avg_total_tokens": 12288.286,
+      "avg_elapsed_seconds": 93.136
+    },
+    "by_skill": {
+      "assess-availability": {
+        "with_skill": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 21230.0,
+          "avg_elapsed_seconds": 111.636
+        },
+        "baseline": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 10333.0,
+          "avg_elapsed_seconds": 59.969
+        }
+      },
+      "assess-service-tiers": {
+        "with_skill": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 16482.0,
+          "avg_elapsed_seconds": 136.158
+        },
+        "baseline": {
+          "avg_pass_rate": 0.667,
+          "avg_total_tokens": 11756.0,
+          "avg_elapsed_seconds": 84.631
+        }
+      },
+      "assess-services": {
+        "with_skill": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 14770.0,
+          "avg_elapsed_seconds": 103.647
+        },
+        "baseline": {
+          "avg_pass_rate": 0.833,
+          "avg_total_tokens": 11551.0,
+          "avg_elapsed_seconds": 95.589
+        }
+      },
+      "discuss-architecture": {
+        "with_skill": {
+          "avg_pass_rate": 0.833,
+          "avg_total_tokens": 14465.0,
+          "avg_elapsed_seconds": 114.056
+        },
+        "baseline": {
+          "avg_pass_rate": 0.833,
+          "avg_total_tokens": 9187.0,
+          "avg_elapsed_seconds": 47.128
+        }
+      },
+      "risk-management": {
+        "with_skill": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 21937.0,
+          "avg_elapsed_seconds": 161.328
+        },
+        "baseline": {
+          "avg_pass_rate": 0.667,
+          "avg_total_tokens": 11556.0,
+          "avg_elapsed_seconds": 71.752
+        }
+      },
+      "service-contract": {
+        "with_skill": {
+          "avg_pass_rate": 1.0,
+          "avg_total_tokens": 22347.0,
+          "avg_elapsed_seconds": 190.988
+        },
+        "baseline": {
+          "avg_pass_rate": 0.782,
+          "avg_total_tokens": 15817.5,
+          "avg_elapsed_seconds": 146.441
+        }
+      }
+    }
+  }
+}

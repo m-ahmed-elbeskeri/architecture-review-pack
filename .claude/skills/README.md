@@ -8,6 +8,9 @@ This folder contains the active Claude skill entrypoints for the availability an
 
 ## Skills
 
+### `architect`
+Use as the top-level entrypoint when the user wants to know where to start, what to do next, or which saved architecture artifacts are missing or stale.
+
 ### `assess-availability`
 Use for end-to-end availability reviews that need to synthesize resilience, dependency behavior, tiers, SLAs, and risk posture into one assessment.
 

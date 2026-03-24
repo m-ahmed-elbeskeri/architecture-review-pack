@@ -1,0 +1,27 @@
+**Availability Assessment**
+
+- **Overall posture:** Fragile and below the stated business need. The storefront is only superficially available because customer-visible pages fail or degrade on multiple synchronous dependencies, and checkout has several hard blockers with no meaningful fallback.
+- **Storefront browsing:** `storefront-web` depends on `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `image-service`, and `recommendations-api` on the hot path. Real availability is weakened by fatal behavior on missing pricing, latency added by non-critical recommendations, and a known single-VM `image-service` with no CDN redundancy.
+- **Checkout journey:** This is the weakest business-critical path. `checkout-api` waits synchronously on identity, permissions, pricing, payment, and order creation; there is no degraded mode when `pricing-shipping-service` fails, and `identity-service` latency already causes user-visible timeouts. Real posture is low-confidence for peak traffic and change-related incidents.
+- **Operational posture:** Recovery and detection are not strong enough to offset architectural fragility. There is no published service-tier map, no shared SLA/SLO view, limited journey-level monitoring, uneven DR/runbooks, no recent Game Day, and ownership/escalation is blurred around shared databases and `order-management`.
+- **Evidence from incidents:** The last three incidents directly hit the critical path patterns: pricing failures broke PDPs and checkout for 19 minutes, image delivery failed for 47 minutes due to single-host fragility, and identity latency caused checkout timeouts. These are not isolated edge cases; they validate systemic availability weaknesses already present in the design.
+- **Business fit:** The current system does not support “continuously available” browsing during business hours and does not provide the confidence expected for the most critical checkout path ahead of a seasonal launch.
+
+**Risk Summary**
+
+- **High / High:** `pricing-shipping-service` on PDP and checkout, because failures are currently fail-closed and schema/change coordination is already problematic.
+- **High / High:** `identity-service` on checkout, because latency alone is enough to cause user-visible timeouts and there is no useful local cache or graceful timeout strategy.
+- **Medium / High:** `image-service`, because it is a single VM with attached disk and already caused a prolonged customer-visible degradation.
+- **Medium / Medium:** `order-management` and its primary database, because checkout completion depends on synchronous order creation while ownership and failover responsibility are split.
+- **Low-Medium / Medium:** `recommendations-api`, because it should be non-blocking but still adds render latency and shares the storefront path in practice.
+
+**Material Missing Questions**
+
+- **Topology:** What redundancy, region/AZ spread, and tested failover exist for `storefront-web`, `checkout-api`, `identity-service`, `pricing-shipping-service`, and the `order-management` primary database?
+- **Auth bypass:** Can guest checkout, cached sessions, or local token validation reduce the real-time dependency on `identity-service` and `permission-service` during degradation?
+- **Checkout fallbacks:** Are pricing, payment authorization, and order submission all hard fail-closed today, or is there any production-ready fallback such as last-known-good pricing, queued order capture, or secondary payment routing?
+
+**Reusable Report**
+
+- **Warranted:** Yes. This assessment is substantial enough for `.architecture/availability-assessment.md`.
+- **Inline content:** The sections above are suitable as the initial reusable report, with the headline conclusion: `Storefront availability is fragile; checkout availability is materially below business-critical expectations due to synchronous dependency chains, weak degradation behavior, and uneven operational readiness.`

@@ -1,0 +1,139 @@
+<purpose>
+Inspect the current architecture review state of the repo and route the user to the most useful next move.
+
+This workflow is for access-point behavior, not deep architecture analysis. Its job is to reduce ambiguity, not create more of it.
+</purpose>
+
+<core_principle>
+A small number of clear next moves is more useful than a generic menu.
+
+The workflow should inspect what has already been done, what is stale or missing, and what kind of question the user is trying to answer, then recommend the highest-leverage next step.
+</core_principle>
+
+<collaboration_principle>
+Use repo evidence first.
+
+Ask a very small number of targeted questions only when the current prompt and repo state do not make the user's intent clear enough to route confidently.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline work.
+
+This skill is primarily a router and workboard skill. It normally does not need subagents.
+</runtime_compatibility>
+
+<required_reading>
+Read these at the start:
+- `../../../README.md`
+- `../../README.md`
+- `../../../guides/architect-quality-bar.md`
+- `../../../guides/assessment-playbook.md`
+- `../../../guides/top-tier-architecture-principles.md`
+</required_reading>
+
+<saved_artifacts>
+When the repo is using this suite over time, save or update:
+- `.architecture/architecture-workboard.md`
+</saved_artifacts>
+
+<decision_rules>
+- Use `../scripts/architecture_state.py` first whenever repo inspection is possible.
+- If there are no architecture artifacts yet, recommend one strongest starting point rather than a broad menu.
+- If the user's goal is structural or boundary-oriented, prefer `discuss-architecture`.
+- If the user's goal is broad system health or availability posture, prefer `assess-availability`.
+- If availability evidence exists but customer-critical services still lack explicit owner or commitment clarity, recommend `service-contract` near the top.
+- If incidents or availability findings imply dependency cascades and there is no service-failure review, recommend `assess-services`.
+- If criticality assumptions are unclear or everything is being treated as equally important, recommend `assess-service-tiers`.
+- If incidents, change, or age have made the current posture stale, recommend `risk-management`.
+- Suggest `/clear` only when the recommended next step is broad enough that a fresh context window will materially improve the result.
+- Prefer one primary recommendation and at most two alternatives.
+</decision_rules>
+
+<anti_patterns>
+- dumping all skills as an undifferentiated list
+- recommending fresh analysis without checking what is already saved
+- treating old artifacts as current just because they exist
+- suggesting `/clear` automatically on every run
+- routing to a detailed skill when a broader first pass is still missing
+</anti_patterns>
+
+<process>
+  <step name="inspect_repo_state">
+    Run `./scripts/architecture_state.py` and summarize:
+    - whether `.architecture/` exists
+    - what artifact families are present
+    - which families are missing
+    - which artifacts look aging or stale by timestamp
+    - what the current coverage implies
+  </step>
+
+  <step name="infer_user_goal">
+    Infer the main goal from the prompt:
+    - decide architecture boundaries
+    - assess broad availability
+    - investigate service interaction failures
+    - formalize ownership and commitments
+    - assign service criticality
+    - build or refresh risk posture
+    - simply decide what to do next
+  </step>
+
+  <step name="ask_minimal_questions">
+    Only if routing is still ambiguous, ask one or two short questions such as:
+    - Are you trying to decide structure, reliability, or ownership first?
+    - Do you want a broad assessment first or the next missing artifact filled in?
+    Skip this step if the goal is already clear.
+  </step>
+
+  <step name="pick_primary_route">
+    Choose one primary recommendation based on:
+    - stated user goal
+    - missing artifact coverage
+    - stale artifact coverage
+    - whether a broad review should precede a detailed one
+  </step>
+
+  <step name="pick_alternatives">
+    Offer up to two alternatives when they are genuinely plausible.
+    Each alternative should explain when it would be a better route than the primary one.
+  </step>
+
+  <step name="decide_context_reset">
+    Decide whether to recommend `/clear` before the follow-on command.
+    Recommend it only when:
+    - the next step is broad
+    - the current conversation has become long or mixed-purpose
+    - a clean context would likely improve the next review
+  </step>
+
+  <step name="update_workboard">
+    When the suite is being used as an ongoing workflow, create or update `.architecture/architecture-workboard.md` using the shared template.
+    Include:
+    - artifact inventory
+    - freshness or staleness notes
+    - primary next move
+    - alternatives
+    - suggested commands
+  </step>
+
+  <step name="report">
+    Return:
+    1. current architecture state
+    2. missing or stale artifacts
+    3. best next move with rationale
+    4. two alternatives at most
+    5. suggested next commands
+    6. saved workboard path when updated
+  </step>
+</process>
+
+<output_contract>
+The result should feel like a good senior architect or principal engineer triage note.
+
+That means:
+- explain why the recommended next step is the best one
+- make clear what evidence the routing is based on
+- distinguish missing from stale
+- give explicit commands, not vague advice
+- avoid turning the result into a giant menu
+</output_contract>

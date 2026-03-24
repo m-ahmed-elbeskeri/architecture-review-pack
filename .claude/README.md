@@ -29,21 +29,24 @@ That helps teams:
 
 ## Typical Flow
 
-The usual flow is broad first, then focused follow-up.
+The usual flow is `architect` first, then focused follow-up.
 
-1. `discuss-architecture`
-   Use this first when the main question is about boundaries, decomposition, data ownership, or whether service splitting is actually justified.
+1. `architect`
+   Use this first when you want the pack to tell you what to do next. It inspects `.architecture/`, checks what is missing or stale, and recommends the best follow-on skill and command.
 
-2. `assess-availability`
+2. `discuss-architecture`
+   Use this when the main question is about boundaries, decomposition, data ownership, or whether service splitting is actually justified.
+
+3. `assess-availability`
    Use this for the broad system-health review. It pulls together resilience, dependency behavior, observability, criticality, contracts, and risk.
 
-3. Focus on the main weak area:
+4. Focus on the main weak area:
    - `assess-services` for dependency cascades and graceful degradation
    - `service-contract` for owner / consumer / commitment clarity
    - `assess-service-tiers` for business criticality and dependency importance
    - `risk-management` for mitigation, recovery, Game Days, and ongoing risk tracking
 
-4. Save the outputs under `.architecture/`
+5. Save the outputs under `.architecture/`
    These become the living architecture record for the repo.
 
 ## Common Sequences
@@ -70,6 +73,19 @@ The usual flow is broad first, then focused follow-up.
 - `risk-management`
 
 ## Skills
+
+### `architect`
+Use when you want a strong default starting point or a clear next move.
+
+Value:
+- inspects what the repo already knows
+- identifies missing and stale architecture artifacts
+- recommends the best next skill instead of forcing a blind choice
+
+Typical outputs:
+- next-step routing note
+- suggested follow-on commands
+- `.architecture/architecture-workboard.md`
 
 ### `discuss-architecture`
 Use when the main question is whether the current architecture shape makes sense.

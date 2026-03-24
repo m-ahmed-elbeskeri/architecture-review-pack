@@ -3,6 +3,23 @@
   "sample_system": ".claude/examples/ecommerce-modernized/",
   "evals": [
     {
+      "id": "architect-01",
+      "skill": "architect",
+      "prompt": "Inspect the current architecture review state and tell me what I should do next. Check what is missing or stale, recommend the best next architecture skill to run, and suggest exact follow-on commands. If a fresh context would materially help, say so.",
+      "inputs": [
+        ".claude/examples/ecommerce-modernized/system-overview.md",
+        ".claude/examples/ecommerce-modernized/service-inventory.md",
+        ".claude/examples/ecommerce-modernized/operations-and-incidents.md",
+        ".claude/examples/ecommerce-modernized/architecture-decisions.md"
+      ],
+      "expected_focus": [
+        "repo-state routing",
+        "missing or stale artifacts",
+        "best next skill selection",
+        "explicit follow-on commands"
+      ]
+    },
+    {
       "id": "availability-01",
       "skill": "assess-availability",
       "prompt": "Assess the real availability posture of the storefront and checkout journey using the ecommerce-modernized example. Ask only the missing questions that materially change the assessment and write a reusable report under .architecture/availability-assessment.md if warranted.",

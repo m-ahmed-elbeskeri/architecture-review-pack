@@ -1,0 +1,107 @@
+**Critical Path**
+- **Scope:** Review covers `product-detail` via `storefront-web` and `checkout` via `storefront-web -> checkout-api`.
+- **Mandatory hot-path dependencies:** `catalog-api` is mandatory for product detail content; `pricing-shipping-service`, `payment-gateway`, and `order-management` are mandatory for final checkout submission.
+- **Optional or soft dependencies:** `image-service` and `recommendations-api` should never block product-detail render; `identity-service` and `permission-service` should be optional for anonymous product view and tightly bounded for checkout.
+- **Shared cascade points:** `pricing-shipping-service` is the highest shared-risk dependency across both journeys, and `catalog-api` is a hidden shared dependency because pricing reads it.
+- **Topology summary:** Product detail fans out from `storefront-web` to multiple services, so optional-service failures currently inflate latency and conversion loss; checkout is a narrower chain, but each synchronous hop increases timeout and split-brain risk.
+
+**Highest-Risk Cascades**
+- **`catalog-api -> pricing-shipping-service -> product-detail + checkout`:** Highest blast radius because bad catalog/schema data can remove or corrupt pricing for both browsing and purchase; this is worse than a simple timeout because it threatens contract integrity, not just availability.
+- **`identity-service` latency -> `checkout-api` timeout:** High consumer impact because a shared platform slowdown blocks checkout and likely other products at once; blind retries here are a risk amplifier, not a mitigation.
+- **`payment-gateway -> order-management` handoff:** Highest correctness risk because payment success plus order-write failure creates the worst customer state: charged or authorized without a confirmed order.
+- **`image-service` single VM failure -> product-detail degradation:** High conversion impact but lower correctness risk; current behavior should degrade to placeholders, not broken pages.
+- **`recommendations-api` flakiness -> page latency:** Lower correctness risk but strong latency amplifier; optional content is still consuming hot-path budget.
+
+**Best Graceful Handling**
+- **Product detail core:** Treat `catalog-api` as mandatory and `pricing-shipping-service` as soft-mandatory for render. If pricing is slow, missing, garbled, or out of bounds, still return the page with description, stock metadata if valid, and an explicit `price unavailable` state; disable purchase CTA rather than failing the whole page.
+- **Price fallback:** Use last-known price on product detail only if freshness is bounded and visibly labeled; reject unlabeled stale pricing because it breaks response reasonableness. For checkout submit, reject stale pricing and require fresh authoritative totals.
+- **Images:** Return HTML with placeholder or cached image URLs when `image-service` fails; the alternative of blocking page render for media retrieval is the wrong tradeoff.
+- **Recommendations:** Move `recommendations-api` off the blocking render path with async/lazy loading, a small timeout budget, and a circuit breaker that returns an empty module after recent failures; rejected alternative is “retry until it works,” which just extends page latency.
+- **Checkout identity and permissions:** Add short timeouts, local token/session validation where possible, and a small cache for coarse permission outcomes. If auth systems are slow, preserve cart and return a clear re-auth or temporary-unavailable state rather than timing out the full request.
+- **Checkout pricing:** Split `quote/review` from `final submit`. A cached quote can keep review pages usable within a freshness window, but final order placement must fail fast before payment if `pricing-shipping-service` is unavailable or returns invalid data.
+- **Payment and order creation:** Use one idempotency key across checkout submission, payment authorization, and order creation. Prefer authorize-then-create-order-then-capture, or auth plus immediate void on order failure; only expose a `pending_confirmation` state if there is a real reconciliation workflow behind it.
+- **Fail-fast limits:** Validate cart size, coupon count, address completeness, and request complexity before downstream calls. Distinguish permanent errors from retryable ones so callers do not trigger retry storms.
+
+**Recommended Implementation Order**
+- **1. Harden pricing contract handling:** Biggest blast-radius reduction because it protects both product detail and checkout from the same dependency family and addresses a recently observed incident class.
+- **2. Bound checkout auth latency:** Add identity/permission timeout budgets, local validation/cache, and circuit breakers to stop shared-platform latency from consuming checkout capacity.
+- **3. Isolate optional product-detail dependencies:** Remove `recommendations-api` and `image-service` from the blocking path; this is relatively low complexity with immediate conversion and latency benefit.
+- **4. Fix payment/order containment:** Add idempotency and explicit order-state transitions so dependency failure cannot produce ambiguous customer outcomes.
+- **5. Add journey-level observability:** Track product-detail render success-with-degradation, checkout quote success, checkout submit success, and fallback rates; this gives leverage across teams and closes the current “service up, journey degraded” monitoring gap.
+
+**Saved Artifact Recommendation**
+- **Warranted artifacts:** The graph is nontrivial and the failure patterns are reusable across teams, so `.architecture/service-dependency-dag.mmd` and `.architecture/service-failure-review.md` are justified.
+- **Follow-on artifact:** `.architecture/dependency-criticality-review.md` is also worth creating because there is no published service-tier map and management wants a simple risk matrix.
+
+**Inline Draft: `.architecture/service-dependency-dag.mmd`**
+```mermaid
+graph TD
+  Shopper["Shopper Browser"] --> Storefront["storefront-web"]
+
+  Storefront --> Catalog["catalog-api"]
+  Storefront --> Pricing["pricing-shipping-service"]
+  Storefront -. optional/session-aware .-> Identity["identity-service"]
+  Storefront -. gated actions only .-> Permission["permission-service"]
+  Storefront -. optional media .-> Images["image-service"]
+  Storefront -. optional upsell .-> Recs["recommendations-api"]
+
+  Storefront --> Checkout["checkout-api"]
+  Checkout --> Identity
+  Checkout --> Permission
+  Checkout --> Pricing
+  Pricing --> Catalog
+  Checkout --> Payment["payment-gateway"]
+  Checkout --> Orders["order-management"]
+
+  Orders --> Warehouse["warehouse-fulfillment"]
+  Orders --> Reporting["weekly-reporting"]
+```
+
+**Inline Draft: `.architecture/service-failure-review.md`**
+```md
+# Service Failure Review
+
+## Scope
+- Service: `storefront-web` and `checkout-api`
+- Customer-visible path: product-detail and checkout
+- Review date: current benchmark run
+
+## Dependency DAG Summary
+- Direct consumers: shoppers via web storefront
+- Direct dependencies: `identity-service`, `permission-service`, `catalog-api`, `pricing-shipping-service`, `image-service`, `recommendations-api`, `payment-gateway`, `order-management`
+- Shared or hot-path dependencies: `pricing-shipping-service`, `identity-service`, hidden shared dependency `catalog-api`
+
+## Highest-Risk Failure Modes
+
+| Dependency or input | Failure mode | Customer impact | Current behavior | Desired behavior |
+| --- | --- | --- | --- | --- |
+| `pricing-shipping-service` / `catalog-api` | slow, missing, incompatible schema, invalid price | broken product-detail and checkout totals | page or checkout fails | render product without price for browse; fail fast before payment for submit |
+| `identity-service` | latency spike / timeout | checkout timeout, abandoned carts | synchronous wait until timeout | short timeout, local validation/cache, explicit re-auth or temporary-unavailable state |
+| `payment-gateway` + `order-management` | payment succeeds but order write fails | ambiguous order state, support burden | likely all-or-nothing synchronous path | idempotent flow, auth before capture, void/reconcile on order failure |
+| `image-service` | outage / read errors | lower conversion, broken pages | customer-visible breakage | placeholders/CDN fallback, never block HTML render |
+| `recommendations-api` | spike-driven flakiness | slower product-detail renders | latency added to render | async load, small timeout budget, empty fallback |
+
+## Mitigation Opportunities
+1. Make product-detail tolerant of missing price, images, and recommendations.
+2. Add checkout auth/pricing timeout budgets, circuit breakers, and clear retryability semantics.
+3. Add idempotent payment/order orchestration with explicit pending or failed states.
+
+## Circuit Breaker / Timeout Notes
+- Open breakers quickly for `recommendations-api`, `image-service`, and slow `identity-service`.
+- Keep checkout submit timeouts tighter than user-facing browser timeouts.
+- Do not retry schema/contract failures from pricing.
+
+## Fail-Fast / Limit Checks
+- Reject invalid cart shapes, oversized carts, bad addresses, and invalid coupon combinations before downstream calls.
+- Separate permanent validation errors from transient dependency failures.
+
+## Recommended Next Artifact
+- `.architecture/service-dependency-dag.mmd`
+- `.architecture/service-failure-review.md`
+- `.architecture/dependency-criticality-review.md`
+```
+
+**Key Assumptions**
+- **Anonymous browsing:** Product-detail should remain available without hard dependency on `identity-service` or `permission-service`.
+- **Checkout correctness:** Final submit cannot proceed without fresh authoritative pricing, payment authorization, and durable order creation.
+- **Payment capabilities:** Recommendations assume `payment-gateway` supports idempotency or auth/void semantics; if not, the payment/order plan needs adjustment.

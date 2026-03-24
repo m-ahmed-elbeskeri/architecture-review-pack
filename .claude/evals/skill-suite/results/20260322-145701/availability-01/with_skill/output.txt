@@ -1,0 +1,40 @@
+Service contracts are recommended for customer-critical services because they make ownership, commitments, and escalation clearer. They are not required for an availability review. This assessment continues without them and flags the missing contract layer where it materially reduces availability confidence.
+
+**Availability Snapshot**
+- **Scope:** `storefront-web` browsing/product-detail/cart and the checkout path through `checkout-api`, payment authorization, and order creation.
+- **Overall posture:** Checkout availability confidence is low, storefront browsing is medium-low, and the current design is not yet high-confidence for a seasonal launch.
+- **Measured lower bound:** Documented timed incidents show at least `66m` of storefront/product-detail degradation and at least `19m` of checkout-impacting failure, plus an unquantified identity-latency event that also caused checkout timeouts.
+- **Budget signal:** A single `47m` product-image incident is enough to miss a `99.9%` 30-day budget for the product-detail journey (`43.2m`), and the `19m` pricing incident consumes about `44%` of that same monthly budget for checkout before counting the identity event.
+- **Assessment confidence:** Medium on the architectural risks, low on exact customer-visible availability numbers because journey SLIs, explicit targets, and one incident duration are missing.
+
+**Evidence, Inferences, And Important Unknowns**
+- **Evidence:** `checkout-api` waits synchronously on `identity-service`, `permission-service`, `pricing-shipping-service`, `payment-gateway`, and `order-management`, with no degraded checkout mode if `pricing-shipping-service` is unavailable.
+- **Evidence:** Product-detail pages fail when pricing is missing, `recommendations-api` still adds latency even though it should not block, and `image-service` is still a single VM with attached disk and no CDN fallback.
+- **Evidence:** There is no published service-tier map, no shared internal SLA dashboard, no Game Day in the last 12 months, uneven recovery documentation, and a lot of operational knowledge lives in Slack and tribal memory.
+- **Inference:** The dominant availability problem is brittle dependency coupling and weak restore ownership, not a lack of microservice granularity.
+- **Inference:** The system is not two-mistakes-high on key paths; one dependency failure plus a deploy, schema change, or recovery misstep can still produce customer-visible outage.
+- **Important unknowns:** Exact duration of the `identity-service` incident, business-hours SLO expectations, guest-checkout behavior, payment-gateway fallback behavior, and the real failover topology for order and catalog data.
+
+**Highest-Risk Findings**
+- **1. Checkout is the most critical and the most brittle:** Known weak points in `identity-service` and `pricing-shipping-service` already cause user-visible checkout failures, and there is no graceful path when those dependencies degrade.
+- **2. Lower-tier dependencies still damage critical journeys:** `recommendations-api` and `image-service` are not meant to be hard blockers, but current storefront behavior lets them degrade conversion and page availability beyond their intended tier.
+- **3. There are clear single points and hidden shared failure domains:** `image-service` runs on one VM, `order-management` depends on a single primary database, and shared platform/data-team dependencies increase correlated failure risk during changes.
+- **4. Observability and recovery posture lag the business criticality:** Teams detect broken components more reliably than degraded customer journeys, and recovery plans have lower confidence because they are unevenly documented and not recently rehearsed.
+
+**Contract And Ownership Gaps That Should Be Formalized**
+- **Missing service contract:** There is no explicit contract for the storefront/checkout journey defining accountable owner, primary consumers, availability expectations, escalation model, and restore authority.
+- **Blurred recovery ownership:** `order-management` behavior is owned by Commerce Core, the database platform is administered by Data Platform, and SRE often receives first escalation; that is a recovery-delay risk.
+- **Missing tier model:** The repo evidence does not clearly formalize which dependencies may degrade gracefully versus which are hard requirements for revenue-critical paths.
+- **Unmonitored commitments:** Even where teams appear to have implicit expectations, they are not expressed as shared SLIs/SLOs tied to alerting and ownership.
+
+**Recommended Improvements By Now / Next / Later**
+- **Now:** Harden customer journeys against dependency failure by making `recommendations-api` strictly non-blocking, allowing product pages to render with cached or last-known-good pricing or an explicit bounded fallback, and adding aggressive timeouts/circuit breakers/local caching for `identity-service` and `permission-service` where safe.
+- **Now:** Publish a minimal contract for the storefront and checkout journey with owners, business-hours targets, escalation, and recovery authority; this has better leverage right now than splitting checkout into more services.
+- **Next:** Remove known single points of failure by moving `image-service` to CDN-backed object storage, defining and rehearsing `order-management` database failover, and adding compatibility controls around pricing/catalog schema changes.
+- **Next:** Add journey-level SLIs, synthetics, and alert routing for product detail, add-to-cart, checkout submit, and order confirmation so customer-visible availability is actually measurable.
+- **Later:** Run Game Days for `identity-service` latency and `pricing-shipping-service` failure, maintain one living risk matrix for the owning teams, and only then revisit further service decomposition.
+- **Option choice:** Prioritize failure isolation and ownership clarity over additional service splitting; the current incidents point to fragile interactions and unclear recovery boundaries more than insufficient decomposition.
+
+**Saved Artifact Path**
+- **Artifact:** `.architecture/availability-assessment.md`
+- **Draft status:** Not written in this environment; this review is the inline draft content for that reusable report.

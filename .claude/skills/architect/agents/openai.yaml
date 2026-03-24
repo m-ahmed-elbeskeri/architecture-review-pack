@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architect"
+  short_description: "Suggest the best next architecture move"
+  default_prompt: "Use $architect to inspect this repo's architecture artifacts, tell me what is missing or stale, and recommend the best next architecture skill or command to run."

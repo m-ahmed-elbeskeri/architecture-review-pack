@@ -1,0 +1,553 @@
+You are being benchmarked in Codex.
+
+Apply the following local skill bundle for `assess-service-tiers` exactly as instructions, but do not write files and do not read any files outside the materials provided inline.
+
+Simulate the final answer the user would receive when invoking that skill in a repo.
+
+<SKILL_MD>
+
+---
+name: assess-service-tiers
+description: Assigning service criticality tiers and assessing dependency criticality. Use when the assistant needs to label services by business impact, decide which dependencies are critical versus noncritical, or determine where graceful degradation is required to protect higher-tier services.
+---
+<objective>
+Assign service criticality tiers and use them to reason about dependency importance, graceful degradation, and response urgency.
+</objective>
+
+<execution_context>
+@references/workflow.xml
+</execution_context>
+
+<context>
+Load `./references/service-tiers.md` for deeper guidance.
+
+Save or update tier artifacts under `.architecture/` when the result should stay reusable.
+
+Default output shape:
+1. Tier snapshot with rationale
+2. Highest-risk critical dependencies and tier mismatches
+3. Graceful-degradation and response-urgency priorities
+4. Best saved tier artifact
+
+Tier labels should follow customer and business impact, not internal ego.
+</context>
+
+<process>
+Execute the workflow in `@references/workflow.xml`.
+Flag any lower-tier service that can directly take down a higher-tier path without graceful handling, and ask focused questions when customer impact or acceptable degradation is still unclear.
+</process>
+
+
+</SKILL_MD>
+
+<REFERENCE_SERVICE_TIERS_MD>
+
+# Service Tiers
+
+## Contents
+
+- What service tiers are
+- Tier definitions
+- Dependency criticality
+- Response implications
+- Practical review questions
+
+## What Service Tiers Are
+
+Service tiers are labels that describe how critical a service is to the business and customer experience.
+
+They help answer:
+
+- How bad is it if this service fails?
+- How quickly should people respond?
+- Which dependency failures must be handled gracefully?
+
+## Tier Definitions
+
+### Tier 1
+
+Failure causes major customer or business impact.
+
+Examples:
+
+- Login
+- Checkout
+- Payment processing
+- Permissions
+
+### Tier 2
+
+Important and noticeable, but the product still works in a degraded way.
+
+Examples:
+
+- Search
+- Fulfillment
+
+### Tier 3
+
+Minor or difficult-to-notice impact.
+
+Examples:
+
+- Avatars
+- Recommendations
+- Banner or message-of-the-day features
+
+### Tier 4
+
+Little or no short-term customer impact.
+
+Examples:
+
+- Weekly report generation
+- Marketing email sending
+
+## Dependency Criticality
+
+For a service, each dependency is either:
+
+- Critical: your service is higher tier than the dependency
+- Noncritical: your service is lower tier than the dependency
+
+Critical dependency guidance:
+
+- Expect lower availability from lower-tier services
+- Handle failures gracefully
+- Avoid letting a lower-tier service take down a higher-tier one
+
+Noncritical dependency guidance:
+
+- It is often acceptable for the lower-tier service to simply fail when the higher-tier dependency is down
+
+## Response Implications
+
+Service tiers help drive:
+
+- Alerting urgency
+- Resolution expectations
+- Escalation paths
+- Whether 24x7 response is warranted
+- Whether emergency changes are justified
+
+Tiers do not replace severity. They combine with severity to determine response importance.
+
+## Practical Review Questions
+
+- Is the current tier aligned with customer and business impact?
+- Which services are mission critical versus merely useful?
+- Are high-tier services protected from low-tier dependency failures?
+- Are tiers documented, visible, and used operationally?
+- Are there services that are treated like Tier 1 in practice but labeled lower?
+
+## Key Judgment
+
+The point of service tiers is to simplify decisions about resilience and response.
+
+Use them to focus attention where failures hurt the business most, and to stop minor services from taking down critical ones.
+
+
+</REFERENCE_SERVICE_TIERS_MD>
+
+<REFERENCE_WORKFLOW_XML>
+
+<purpose>
+Assign service criticality tiers and use them to reason about dependency importance, graceful degradation, and response urgency.
+
+This workflow is for making service criticality actionable rather than merely labeled.
+</purpose>
+
+<core_principle>
+Tier labels are operational tools, not decorations.
+
+A lower-tier service should not be allowed to take down a higher-tier path without deliberate handling, and a higher-tier label should carry operational consequences.
+</core_principle>
+
+<collaboration_principle>
+Understand customer journeys and business impact before assigning labels.
+
+Ask focused questions when missing context about revenue impact, customer journeys, tolerance for degradation, or incident response expectations would materially change the tiering decision. If the impact model is already clear, proceed directly.
+</collaboration_principle>
+
+<runtime_compatibility>
+Default to sequential inline review.
+
+If the runtime supports subagents and the user explicitly asks for parallel work, split by:
+- tier assignment based on customer/business impact
+- dependency criticality analysis
+- response-urgency and graceful-degradation planning
+
+Otherwise keep the work inline.
+</runtime_compatibility>
+
+<required_reading>
+Read `./service-tiers.md` before assigning or challenging tier labels.
+</required_reading>
+
+<saved_artifacts>
+When the result should remain reusable, save under `.architecture/`:
+- `service-tiers.md`
+- `service-tier-matrix.md`
+- `dependency-criticality-review.md`
+</saved_artifacts>
+
+<decision_rules>
+- Tier from customer and business impact, not internal complexity.
+- If the label and the actual response expectations disagree, call out the mismatch.
+- If a higher-tier service depends on a lower-tier service without graceful handling, raise it as a design flaw.
+</decision_rules>
+
+<anti_patterns>
+- Labeling everything Tier 1
+- Labeling by team status instead of business impact
+- Using tiers only for slides, not for resilience and incident policy
+- Ignoring the tier relationships of dependencies
+</anti_patterns>
+
+<process>
+  <step name="establish_known_context">
+    Summarize what is already known:
+    - services in scope
+    - customer-visible journeys
+    - business or revenue impact
+    - known dependencies
+    - important unknowns
+  </step>
+
+  <step name="ask_targeted_questions">
+    If important context is missing, ask a short set of questions such as:
+    - What fails for the customer if this service is unavailable?
+    - Does a short outage affect revenue directly or indirectly?
+    - Is degraded behavior acceptable, and for how long?
+    - How urgently would the team respond to a failure here?
+    Skip this step when the evidence is already sufficient.
+  </step>
+
+  <step name="assign_tiers">
+    Estimate tier based on:
+    - customer inability to complete core journeys
+    - direct revenue impact
+    - short-term business disruption
+    - whether failure is noticeable or merely inconvenient
+  </step>
+
+  <step name="compare_dependencies">
+    Classify each key dependency as:
+    - critical
+    - noncritical
+    by comparing tier levels
+  </step>
+
+  <step name="review_handling">
+    Identify where higher-tier services need:
+    - graceful degradation
+    - caching
+    - fallback behavior
+    - explicit failure isolation
+  </step>
+
+  <step name="map_response_urgency">
+    Connect tiering to response posture:
+    - who should be paged
+    - how urgently the team should respond
+    - whether business-hours handling is acceptable
+  </step>
+
+  <step name="report">
+    Return:
+    1. tier snapshot
+    2. highest-risk critical dependencies
+    3. graceful-degradation priorities
+    4. best saved tier artifact if this should become shared guidance
+  </step>
+</process>
+
+<output_contract>
+Do not just assign a label.
+
+Explain:
+- why the label fits
+- what operational expectation follows from it
+- what assumptions the tier depends on
+- where dependency handling must change because of it
+- what response urgency or escalation consequence follows from it
+</output_contract>
+
+
+</REFERENCE_WORKFLOW_XML>
+
+<TEMPLATE_SERVICE_TIERS_MD>
+
+# Service Tiers
+
+## Scope
+
+- Application:
+- Review date:
+- Reviewer:
+
+## Tier Assignments
+
+| Service | Tier | Why this tier fits | Notes |
+| --- | --- | --- | --- |
+
+## Tiering Risks
+
+1. 
+2. 
+3. 
+
+## Next Actions
+
+1. 
+2. 
+3. 
+
+
+</TEMPLATE_SERVICE_TIERS_MD>
+
+<TEMPLATE_SERVICE_TIER_MATRIX_MD>
+
+# Service Tier Matrix
+
+| Service | Tier | Key consumers | Key dependencies | Dependency risk summary | Expected response urgency |
+| --- | --- | --- | --- | --- | --- |
+
+
+
+</TEMPLATE_SERVICE_TIER_MATRIX_MD>
+
+<TEMPLATE_DEPENDENCY_CRITICALITY_REVIEW_MD>
+
+# Dependency Criticality Review
+
+## Scope
+
+- Service:
+- Review date:
+
+## Dependency Classification
+
+| Dependency | Dependency tier | Our tier | Critical or noncritical | Current failure behavior | Desired failure behavior |
+| --- | --- | --- | --- | --- | --- |
+
+## Highest-Risk Links
+
+1. 
+2. 
+3. 
+
+## Graceful Degradation Priorities
+
+1. 
+2. 
+3. 
+
+
+</TEMPLATE_DEPENDENCY_CRITICALITY_REVIEW_MD>
+
+Task:
+
+Assign service tiers for the ecommerce-modernized example and identify where Tier 1 paths are depending unsafely on lower-tier services. Call out the operational consequences and save a reusable artifact if appropriate.
+
+Input documents:
+
+### .claude/examples/ecommerce-modernized/system-overview.md
+
+# System Overview
+
+## Business Context
+
+Northwind Threads is an online apparel retailer serving the UK, EU, and US. Its business depends heavily on weekday lunch-hour traffic and seasonal product launches.
+
+## Primary User Journeys
+
+1. Browse category pages and open product-detail pages
+2. Add an item to cart
+3. Check out with card payment
+4. Receive order confirmation and shipment updates
+
+## Availability Expectations
+
+- Storefront browsing should feel continuously available to end users during business hours.
+- Checkout is considered the most business-critical customer-visible path.
+- Search and recommendations are important but are not expected to be fully blocking when degraded.
+- Internal reporting and weekly summaries are useful but not customer-critical.
+
+## Known Business Pressures
+
+- Leadership wants higher confidence before the next seasonal launch.
+- Teams have recently split services quickly and are worried they may have created fragile boundaries.
+- The operations lead wants clearer ownership, better risk tracking, and more confidence in recovery plans.
+
+
+### .claude/examples/ecommerce-modernized/service-inventory.md
+
+# Service Inventory
+
+## Teams
+
+- Commerce Experience: storefront web application and frontend delivery
+- Commerce Core: checkout, order management, and pricing logic
+- Platform Identity: login, session, and permission services
+- Data Platform: catalog storage, reporting jobs, and shared database administration
+- SRE: production operations, incident coordination, and parts of observability
+
+## Services
+
+### `storefront-web`
+
+- Purpose: renders category, product-detail, cart, and account pages
+- Team: Commerce Experience
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `catalog-api`
+  - `pricing-shipping-service`
+  - `image-service`
+  - `recommendations-api`
+
+### `checkout-api`
+
+- Purpose: confirms carts, calculates totals, and submits orders
+- Team: Commerce Core
+- Hot dependencies:
+  - `identity-service`
+  - `permission-service`
+  - `pricing-shipping-service`
+  - `payment-gateway`
+  - `order-management`
+
+### `identity-service`
+
+- Purpose: login, token validation, and session lookups
+- Team: Platform Identity
+- Notes: shared across multiple company products
+
+### `permission-service`
+
+- Purpose: capability checks and role-based feature access
+- Team: Platform Identity
+- Notes: synchronous checks on storefront account pages and checkout
+
+### `catalog-api`
+
+- Purpose: product descriptions, category membership, and stock metadata
+- Team: Commerce Core for API code, Data Platform for storage operations
+- Notes: reads from a shared catalog database
+
+### `pricing-shipping-service`
+
+- Purpose: current product price, discount rules, and shipping estimates
+- Team: Commerce Core
+- Notes: pulls data from `catalog-api` and a shipping-rate table
+
+### `image-service`
+
+- Purpose: product image lookup and delivery
+- Team: Commerce Experience
+- Notes: currently hosted from a single VM with attached disk; not on a CDN yet
+
+### `recommendations-api`
+
+- Purpose: upsell and related-product recommendations
+- Team: Commerce Experience
+- Notes: known to be flaky under traffic spikes
+
+### `order-management`
+
+- Purpose: authoritative order record, status, and downstream fulfillment events
+- Team: Commerce Core
+- Notes: application code owned by Commerce Core, primary database administered by Data Platform, on-call escalation often lands with SRE first
+
+### `warehouse-fulfillment`
+
+- Purpose: pick, pack, and shipment orchestration
+- Team: Operations Integrations
+- Notes: important to the business but not usually directly customer-visible during a brief outage
+
+### `weekly-reporting`
+
+- Purpose: revenue summaries, finance exports, and internal operational reports
+- Team: Data Platform
+- Notes: consumes order and catalog data asynchronously
+
+## Hot Paths
+
+### Product-detail page
+
+`storefront-web -> identity-service -> permission-service -> catalog-api -> pricing-shipping-service -> image-service -> recommendations-api`
+
+Current behavior:
+
+- Missing price often causes the whole page request to fail
+- Missing recommendations should not block, but currently adds latency to page rendering
+- Missing images significantly reduce conversion
+
+### Checkout
+
+`storefront-web -> checkout-api -> identity-service -> permission-service -> pricing-shipping-service -> payment-gateway -> order-management`
+
+Current behavior:
+
+- `checkout-api` waits synchronously for identity, permissions, pricing, payment authorization, and order creation
+- there is no degraded checkout mode if `pricing-shipping-service` is unavailable
+- a slow `identity-service` frequently causes user-visible checkout timeouts
+
+
+### .claude/examples/ecommerce-modernized/operations-and-incidents.md
+
+# Operations And Incidents
+
+## Current Operational Posture
+
+- There is no published service-tier map.
+- There is no live internal SLA dashboard shared between teams.
+- The company has templates for recovery and disaster recovery, but they are not consistently filled out.
+- No formal Game Day has been run for this system in the last 12 months.
+- Many operational decisions are made through Slack and tribal memory.
+
+## Recent Incidents
+
+### 2026-01-14: Pricing outage during catalog change
+
+- Trigger: schema change rolled out before all pricing readers were compatible
+- User impact: product-detail pages and checkout totals failed for 19 minutes
+- Observed weakness: the storefront treated missing pricing as fatal instead of degraded
+
+### 2026-02-03: Product images unavailable
+
+- Trigger: `image-service` VM suffered repeated disk read errors
+- User impact: broken product pages and lower conversion for 47 minutes
+- Observed weakness: image delivery had no real redundancy and no CDN fallback
+
+### 2026-02-26: Identity latency spike
+
+- Trigger: `identity-service` latency rose above 800 ms during a shared platform deployment
+- User impact: checkout timeouts and slow account-page loads
+- Observed weakness: customer-critical paths had no useful local cache or graceful timeout strategy
+
+## Known Monitoring Gaps
+
+- teams monitor infrastructure health more consistently than customer-visible user journeys
+- percentiles are discussed, but few explicit commitments are written down
+- the company can usually tell when a service is broken, but not always when the end-user journey is degraded
+
+## Recovery Confidence
+
+- database backups exist, but failover steps are documented unevenly
+- incident commanders know the key people, but the escalation chain is not always obvious to new responders
+- management wants a simple risk matrix because current risks are scattered across tickets and incident postmortems
+
+
+Requirements:
+
+- Use only the materials provided inline.
+
+- Do not write files.
+
+- Do not read additional files.
+
+- Return only the final review.
+
+- If the skill would normally save an artifact, draft it inline or clearly name the artifact path in the response.
